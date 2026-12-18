@@ -129,7 +129,23 @@ textarea.in{min-height:42px;overflow:hidden}
   opacity:0;transition:.25s;pointer-events:none;display:flex;align-items:center;gap:12px;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{color:#64D2FF;font-weight:700;padding:4px 6px}
+/* этапы, привязки */
+.actin{flex:1;min-width:0}
+.actin small.pl{display:block;font-size:12px;color:var(--accent);font-weight:600;margin:3px 4px 0}
+.act .x{font-size:17px}
+.stage{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.stage:first-child{border-top:0;margin-top:0;padding-top:0}
+.stage-h{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+.stage-h>button:first-child,.stage-h>span:first-child{flex:1;text-align:left;font-size:15px}
+.stage-h .sc{font-size:13px;color:var(--muted);font-weight:700}
+.stage-h .x{margin-top:0}
+.stage-add{display:block;color:var(--accent);font-weight:600;font-size:15px;padding:8px 2px 2px}
+.hchips{display:flex;flex-wrap:wrap;gap:6px}
+.hchip{padding:7px 12px;border-radius:16px;background:var(--field);font-size:14px;font-weight:600;border:2px solid transparent}
+.hchip i{display:inline-block;width:9px;height:9px;border-radius:5px;background:var(--hc);margin-right:6px}
+.hchip.on{border-color:var(--hc);background:color-mix(in srgb,var(--hc) 16%,var(--card))}
 </style>
+<script src="../core.js"></script>
 </head>
 <body>
 <div class="wrap" id="main">
@@ -174,7 +190,15 @@ function normalize(s){
     id: typeof g.id==='string' ? g.id : uid(), col: [0,1,2].includes(g.col) ? g.col : 1,
     title: g.title.slice(0,200), why: typeof g.why==='string' ? g.why : '', deadline: /^\d{4}-\d{2}-\d{2}$/.test(g.deadline) ? g.deadline : '',
     done: !!g.done, doneAt: g.doneAt || '', created: g.created || new Date().toISOString(),
-    actions: (Array.isArray(g.actions) ? g.actions : []).filter(a => a && typeof a.text==='string').map(a => ({id: a.id || uid(), text: a.text, done: !!a.done}))
+    stages: (Array.isArray(g.stages) ? g.stages : []).filter(x => x && typeof x.title==='string').map(x => ({id: x.id || uid(), title: x.title.slice(0,100)})),
+    habits: (Array.isArray(g.habits) ? g.habits : []).filter(x => typeof x==='string'),
+    actions: (Array.isArray(g.actions) ? g.actions : []).filter(a => a && typeof a.text==='string').map(a => {
+      const o = {id: a.id || uid(), text: a.text, done: !!a.done};
+      if(typeof a.stage==='string') o.stage = a.stage;
+      if(a.doneAt) o.doneAt = a.doneAt;
+      if(/^\d{4}-\d{2}-\d{2}$/.test(a.plan)) o.plan = a.plan;
+      return o;
+    })
   }));
   return out;
 }
@@ -195,19 +219,60 @@ const goalById = id => state.goals.find(g => g.id===id);
 const colGoals = c => state.goals.filter(g => !g.done && g.col===c);
 const isLate = g => g.deadline && !g.done && g.deadline < todayKey();
 
+/* ============ Связи с другими разделами ============ */
+const WD_SHORT = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+function habitsData(){ return (window.Vaib && Vaib.read('habits')) || {habits:[]}; }
+function linkedHabits(g, hs){ hs = hs || habitsData(); return (g.habits||[]).map(id => (hs.habits||[]).find(h => h.id===id)).filter(Boolean); }
+function setActDone(g, a, done){
+  a.done = done;
+  if(done) a.doneAt = new Date().toISOString(); else delete a.doneAt;
+  save();
+  if(window.Vaib) Vaib.setGoalAction(g.id, a.id, done, 'celi');
+}
+function planLabel(a){
+  if(!a.plan || a.plan < todayKey()) return '';
+  const d = new Date(a.plan+'T12:00'), t = todayKey();
+  const tm = new Date(); tm.setDate(tm.getDate()+1);
+  const tmk = `${tm.getFullYear()}-${pad(tm.getMonth()+1)}-${pad(tm.getDate())}`;
+  return a.plan===t ? 'сегодня' : a.plan===tmk ? 'завтра' : WD_SHORT[(d.getDay()+6)%7];
+}
+function planSheet(gid, aid){
+  const g = goalById(gid), a = g && g.actions.find(x => x.id===aid); if(!a || !window.Vaib) return;
+  save();
+  const sh = Vaib.openSheet(`<h2>📅 В «Неделю»</h2><p style="color:var(--vb-text);font-weight:700">${esc(a.text)}</p>
+    <p>На какой день поставить? Отметишь в «Неделе» — отметится и здесь.</p>
+    ${Vaib.dayChips(0,'day')}
+    <button class="vb-btn pr" data-p="ok">Поставить</button>
+    ${a.plan ? '<p style="font-size:13px">Уже стоит на ' + planLabel(a) + ' — перенесётся на новый день.</p>' : ''}
+    <button class="vb-btn" data-p="no">Отмена</button>`);
+  Vaib.wireChips(sh);
+  sh.addEventListener('click', async e => {
+    const b = e.target.closest('[data-p]'); if(!b) return;
+    if(b.dataset.p==='no'){ Vaib.closeSheet(); return; }
+    const day = Vaib.chipVal(sh,'day'); b.disabled = true;
+    if(await Vaib.planAction(gid, aid, day)){ a.plan = day; save(); }
+    Vaib.closeSheet();
+    if(cur===g) renderActs(); renderMain();
+    toast('📅 Поставлено в «Неделю» на ' + planLabel(a));
+  });
+}
+
 /* ============ Доска ============ */
 function cardHtml(g){
   const n = g.actions.length, d = g.actions.filter(a => a.done).length;
   const meta = [];
   if(n) meta.push(`✓ ${d}/${n}`);
   if(g.deadline) meta.push(`<span class="${isLate(g)?'late':''}">${isLate(g)?'⚠ ':''}до ${fmtDate(g.deadline)}</span>`);
+  if(window.Vaib) for(const h of linkedHabits(g, HS)) meta.push(`🔥${Vaib.habitStreak(h, HS)}`);
   return `<button class="gcard" data-act="open" data-id="${g.id}" style="--cc:${COLORS[g.col]}">
     <div class="gt">${esc(g.title) || '<span class="muted">Без названия</span>'}</div>
     ${meta.length ? `<div class="gm">${meta.join(' · ')}</div>` : ''}
     ${n ? `<div class="mini"><i style="width:${Math.round(d/n*100)}%"></i></div>` : ''}
   </button>`;
 }
+let HS = null;
 function renderBoard(){
+  HS = habitsData();
   document.getElementById('board').innerHTML = [0,1,2].map(c => {
     const gs = colGoals(c);
     return `<div class="col" data-col="${c}" style="--cc:${COLORS[c]}">
@@ -253,10 +318,13 @@ function openGoal(id){
       <div id="lateNote"></div></div>
     <div class="lbl" style="margin:18px 6px 6px">Действия по достижению</div>
     <div class="card"><div id="progBox"></div><div id="actsBox"></div>
-      <div class="act"><input class="in add-in" id="addAct" placeholder="+ Добавить действие" enterkeyhint="done" maxlength="300"></div></div>
+      <div class="act"><input class="in add-in" id="addAct" placeholder="+ Добавить действие" enterkeyhint="done" maxlength="300"></div>
+      <button class="stage-add" data-act="stage-add">＋ Разбить на этапы</button></div>
+    <div class="lbl" style="margin:18px 6px 6px">Привычки для этой цели</div>
+    <div class="card" id="habBox"></div>
     <div id="doneBtn"></div>
   </div>`;
-  renderColSel(); renderActs(); renderGoalMeta();
+  renderColSel(); renderActs(); renderGoalMeta(); renderHabBox();
   const addIn = document.getElementById('addAct');
   addIn.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); addAction(addIn); } });
   addIn.addEventListener('blur', () => addAction(addIn));
@@ -267,14 +335,52 @@ function renderColSel(){
   document.getElementById('colSel').innerHTML = [0,1,2].map(c => `<button class="${cur.col===c?'on':''}" data-act="set-col" data-col="${c}" style="--cc:${COLORS[c]}"><i></i>${esc(state.cols[c])}</button>`).join('');
   document.getElementById('gscreen').style.setProperty('--cc', COLORS[cur.col]);
 }
-function renderActs(){
-  document.getElementById('actsBox').innerHTML = cur.actions.map((a,i) => `<div class="act">
+function actRow(a, i){
+  const pl = planLabel(a);
+  return `<div class="act">
       <button class="cb ${a.done?'on':''}" data-act="gact-tog" data-i="${i}">${a.done?'✓':''}</button>
-      <textarea class="in" rows="1" data-ai="${i}" maxlength="300">${esc(a.text)}</textarea>
-      <button class="x" data-act="gact-del" data-i="${i}" aria-label="Удалить">×</button></div>`).join('');
+      <div class="actin"><textarea class="in" rows="1" data-ai="${i}" maxlength="300">${esc(a.text)}</textarea>
+        ${pl ? `<small class="pl">📅 в «Неделе» · ${pl}</small>` : ''}</div>
+      ${a.done ? '' : `<button class="x" data-act="gact-plan" data-i="${i}" aria-label="Поставить в Неделю" title="Поставить в «Неделю»">📅</button>`}
+      <button class="x" data-act="gact-del" data-i="${i}" aria-label="Удалить">×</button></div>`;
+}
+function renderActs(){
+  const st = cur.stages || [];
+  const ids = new Set(st.map(x => x.id));
+  const rows = cur.actions.map((a,i) => [a,i]);
+  let html = '';
+  if(st.length){
+    st.forEach((x, si) => {
+      const its = rows.filter(([a]) => a.stage===x.id), d = its.filter(([a]) => a.done).length;
+      html += `<div class="stage"><div class="stage-h"><button data-act="stage-ren" data-s="${si}"><b>Этап ${si+1}.</b> ${esc(x.title)}</button>
+        <span class="sc">${its.length ? `${d}/${its.length}${d===its.length ? ' ✓' : ''}` : ''}</span>
+        <button class="x" data-act="stage-del" data-s="${si}" aria-label="Удалить этап">×</button></div>
+        ${its.map(([a,i]) => actRow(a,i)).join('')}
+        <div class="act"><input class="in add-in" data-stage="${x.id}" placeholder="+ Действие в этот этап" enterkeyhint="done" maxlength="300"></div></div>`;
+    });
+    const free = rows.filter(([a]) => !a.stage || !ids.has(a.stage));
+    if(free.length) html += `<div class="stage"><div class="stage-h"><span><b>Без этапа</b></span></div>${free.map(([a,i]) => actRow(a,i)).join('')}</div>`;
+  } else html = rows.map(([a,i]) => actRow(a,i)).join('');
+  document.getElementById('actsBox').innerHTML = html;
+  const addIn = document.getElementById('addAct');
+  if(addIn) addIn.placeholder = st.length ? '+ Действие без этапа' : '+ Добавить действие';
+  document.querySelectorAll('#actsBox input[data-stage]').forEach(inp => {
+    inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); addAction(inp, inp.dataset.stage); } });
+    inp.addEventListener('blur', () => addAction(inp, inp.dataset.stage));
+  });
   const n = cur.actions.length, d = cur.actions.filter(a => a.done).length;
   document.getElementById('progBox').innerHTML = n ? `<div class="prog"><span>${d} из ${n}</span><span class="bar"><i style="width:${Math.round(d/n*100)}%"></i></span>${d===n ? '<span>🎉</span>' : ''}</div>` : '';
   fitAll();
+}
+function renderHabBox(){
+  const box = document.getElementById('habBox'); if(!box || !window.Vaib) return;
+  const hs = habitsData();
+  const list = (hs.habits||[]);
+  box.innerHTML = list.length
+    ? `<div class="hchips">${list.map(h => { const on = (cur.habits||[]).includes(h.id);
+        return `<button class="hchip ${on?'on':''}" data-act="hab-tog" data-h="${h.id}" style="--hc:${h.color}"><i></i>${esc(h.name)}${on ? ` · 🔥 ${Vaib.habitStreak(h, hs)}` : ''}</button>`; }).join('')}</div>
+       <div class="hint" style="text-align:left;margin:8px 2px 0">Выбери привычки, которые ведут к цели — их серия будет видна на карточке.</div>`
+    : `<div class="hint" style="text-align:left;margin:0">Привычек пока нет. Создай их в разделе «Привычки», и здесь можно будет привязать их к цели.</div>`;
 }
 function renderGoalMeta(){
   document.getElementById('lateNote').innerHTML = isLate(cur) ? `<div class="late-note">⚠ Срок прошёл ${fmtDate(cur.deadline)}. Пересмотри срок или план действий.</div>` : '';
@@ -283,10 +389,13 @@ function renderGoalMeta(){
     ? `<div class="hint" style="margin-top:14px">🏆 Достигнута ${fmtDate(cur.doneAt)}</div><button class="btn" data-act="undone">↩︎ Вернуть в работу</button>`
     : `<button class="btn gold" data-act="achieve">🏆 Цель достигнута${allDone ? '!' : ''}</button>`;
 }
-function addAction(inp){
+function addAction(inp, stage){
   const v = inp.value.trim(); if(!v || !cur) return;
-  cur.actions.push({id: uid(), text: v, done: false});
+  const a = {id: uid(), text: v, done: false};
+  if(stage) a.stage = stage;
+  cur.actions.push(a);
   inp.value = ''; renderActs(); renderGoalMeta(); save();
+  if(stage){ const ni = document.querySelector(`#actsBox input[data-stage="${stage}"]`); if(ni) try { ni.focus({preventScroll:true}); } catch(_){} }
 }
 function closeGoal(){
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -414,10 +523,11 @@ function menuSheet(){
   openSheet(`<h2>Цели</h2>
     <p>Столбцы — значимость цели: слева менее значимые, справа самые важные. Нажми на название столбца, чтобы переименовать. Удерживай карточку, чтобы перетащить её выше, ниже или в другой столбец.</p>
     <p>Внизу — все действия по целям, сначала самые значимые. Отмечай сделанное прямо там.</p>
+    <p>Внутри цели: 📅 у действия ставит его на день в «Неделю», «Разбить на этапы» делит путь на части, а внизу можно привязать привычки.</p>
     <button class="btn primary" data-act="export">💾 Сохранить копию</button>
     <button class="btn" data-act="import">📂 Загрузить из файла</button>
     <button class="btn" data-act="sheet-close">Закрыть</button>
-    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 1</p>`);
+    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 2</p>`);
 }
 async function exportData(){
   save();
@@ -444,7 +554,7 @@ document.addEventListener('click', e => {
   if(Date.now() < blockClickUntil && t.closest('#board')) return;
   switch(t.dataset.act){
     case 'add': {
-      const g = {id: uid(), col: +t.dataset.col, title:'', why:'', deadline:'', done:false, doneAt:'', created:new Date().toISOString(), actions:[]};
+      const g = {id: uid(), col: +t.dataset.col, title:'', why:'', deadline:'', done:false, doneAt:'', created:new Date().toISOString(), stages:[], habits:[], actions:[]};
       state.goals.push(g); openGoal(g.id); break;
     }
     case 'open': openGoal(t.dataset.id); break;
@@ -456,7 +566,7 @@ document.addEventListener('click', e => {
     }
     case 'act-tog': {
       const g = goalById(t.dataset.g), a = g && g.actions.find(x => x.id===t.dataset.a); if(!a) break;
-      a.done = !a.done; save(); renderMain();
+      setActDone(g, a, !a.done); renderMain();
       if(a.done && g.actions.every(x => x.done)) toast(`Все действия по «${g.title.slice(0,24)}» выполнены! 🏆`, 'Цель достигнута', () => { g.done = true; g.doneAt = new Date().toISOString(); save(); renderMain(); });
       break;
     }
@@ -464,7 +574,24 @@ document.addEventListener('click', e => {
     case 'toggle-ach': ui.showAch = !ui.showAch; saveUi(); renderAch(); break;
     case 'back': closeGoal(); break;
     case 'set-col': cur.col = +t.dataset.col; renderColSel(); save(); break;
-    case 'gact-tog': cur.actions[+t.dataset.i].done = !cur.actions[+t.dataset.i].done; renderActs(); renderGoalMeta(); save(); break;
+    case 'gact-tog': { const a = cur.actions[+t.dataset.i]; setActDone(cur, a, !a.done); renderActs(); renderGoalMeta(); break; }
+    case 'gact-plan': planSheet(cur.id, cur.actions[+t.dataset.i].id); break;
+    case 'stage-add': {
+      const v = prompt(cur.stages && cur.stages.length ? 'Название следующего этапа' : 'Название первого этапа', '');
+      if(v && v.trim()){ cur.stages = cur.stages || []; cur.stages.push({id: uid(), title: v.trim().slice(0,100)}); save(); renderActs(); }
+      break;
+    }
+    case 'stage-ren': { const x = cur.stages[+t.dataset.s]; const v = x && prompt('Название этапа', x.title); if(v && v.trim()){ x.title = v.trim().slice(0,100); save(); renderActs(); } break; }
+    case 'stage-del': {
+      const x = cur.stages[+t.dataset.s]; if(!x) break;
+      if(!confirm(`Удалить этап «${x.title}»? Его действия останутся — в группе «Без этапа».`)) break;
+      cur.stages.splice(+t.dataset.s, 1); cur.actions.forEach(a => { if(a.stage===x.id) delete a.stage; }); save(); renderActs(); break;
+    }
+    case 'hab-tog': {
+      const id = t.dataset.h; cur.habits = cur.habits || [];
+      cur.habits = cur.habits.includes(id) ? cur.habits.filter(x => x!==id) : [...cur.habits, id];
+      save(); renderHabBox(); break;
+    }
     case 'gact-del': {
       const [rem] = cur.actions.splice(+t.dataset.i, 1); const g = cur, at = +t.dataset.i;
       renderActs(); renderGoalMeta(); save();
@@ -507,6 +634,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
   window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js', {scope:'../'}).catch(()=>{}));
 }
 renderMain();
+if(window.Vaib){ const op = Vaib.param('open'); if(op && goalById(op)){ Vaib.clearParams(); openGoal(op); } }
 </script>
 <script src="../tabbar.js" data-toast="bottom"></script>
 </body>

@@ -72,14 +72,87 @@ a{color:inherit;text-decoration:none}
   background:rgba(30,30,30,.94);color:#fff;padding:10px 18px;border-radius:22px;font-size:15px;z-index:100;
   opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+/* план дня */
+.plan{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ph .nm{font-weight:800;font-size:18px;flex:1}
+.ph .score{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.chain{font-size:14px;color:var(--muted);margin:0 0 8px}
+.chain b{color:var(--text)}
+.modes{display:flex;gap:6px;margin:8px 0 4px}
+.modes button{padding:6px 12px;border-radius:16px;background:var(--field);font-size:14px;font-weight:600}
+.modes button.on{background:var(--accent);color:#fff}
+.pg{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;margin:12px 2px 2px;letter-spacing:.02em}
+.pi{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:16px}
+.pg+.pi{border-top:0}
+.pi .cb{width:26px;height:26px;border-radius:13px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none}
+.pi .cb.on{background:var(--ok);border-color:var(--ok)}
+.pi .tx{flex:1;min-width:0;word-break:break-word}
+.pi.done .tx{color:var(--muted);text-decoration:line-through}
+.pi .dot{width:9px;height:9px;border-radius:5px;flex:none}
+.pi .rt{font-size:12px;color:var(--muted);max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi .star{font-size:20px;width:30px;text-align:center;flex:none;opacity:.35;filter:grayscale(1)}
+.pi .star.on{opacity:1;filter:none}
+.mbox{background:color-mix(in srgb,var(--accent) 9%,var(--card));border-radius:14px;padding:10px 12px;margin:8px 0}
+.mbox h3{margin:0 0 4px;font-size:16px}
+.mbox p{margin:2px 0 6px;font-size:14px;color:var(--muted)}
+.fin{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:0;background:var(--field);color:var(--text);outline:none;margin:4px 0 6px;resize:none;-webkit-user-select:text;user-select:text}
+.moods{display:flex;gap:6px;margin:4px 0 8px}
+.moods button{font-size:26px;flex:1;padding:6px 0;border-radius:12px;background:var(--field);text-align:center;opacity:.55}
+.moods button.on{opacity:1;background:color-mix(in srgb,var(--accent) 22%,var(--card))}
+.banner{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow);font-size:15px}
+.banner .e{font-size:22px}
+.banner .t{flex:1;min-width:0}
+.banner .t small{display:block;color:var(--muted);font-size:13px}
+.banner .b{padding:8px 12px;border-radius:16px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;flex:none}
+.banner .x{color:var(--muted);font-size:20px;padding:0 4px;flex:none}
+.why{background:linear-gradient(135deg,color-mix(in srgb,#FF9500 16%,var(--card)),var(--card));}
+.why .t b{display:block;font-size:16px;margin-bottom:2px}
+.why .t q{display:block;color:var(--text);font-style:italic;quotes:none}
+.top .btns{display:flex;gap:8px}
+/* настройки */
+.srow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.srow .n{flex:1;font-size:16px}
+.srow .mv{width:34px;height:34px;border-radius:17px;background:var(--field);text-align:center;font-weight:700}
+.srow .mv:disabled{opacity:.3}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.sw.on{background:var(--ok)}
+.sw.on::after{left:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:8px 12px;border-radius:18px;background:var(--field);font-size:15px;font-weight:600}
+.chips button.on{background:var(--accent);color:#fff}
+.sws{display:flex;flex-wrap:wrap;gap:10px}
+.sws button{width:38px;height:38px;border-radius:19px;border:3px solid transparent}
+.sws button.on{border-color:var(--text)}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.icons button{text-align:center;font-size:12px;color:var(--muted);border-radius:14px;padding:6px 0;border:2px solid transparent}
+.icons button.on{border-color:var(--accent);color:var(--text)}
+.icons img{display:block;width:56px;height:56px;border-radius:13px;margin:0 auto 4px}
+.tin{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:0;background:var(--field);color:var(--text);-webkit-user-select:text;user-select:text}
+.sheet .fin{background:var(--field)}
+.rv{padding:6px 0;border-top:1px solid var(--line);font-size:15px;display:flex;gap:8px}
+.rv .l{flex:1}
+.rv .r{font-weight:700;font-variant-numeric:tabular-nums}
+.warnc{color:var(--danger)}
+@media (min-width:900px){
+  html.vb-page-today .plan-wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+}
 </style>
+<script src="core.js"></script>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div><div class="sub" id="dateLabel"></div><h1 id="hello">Сегодня</h1></div>
-    <button class="icon-btn" data-act="menu" aria-label="Меню">•••</button>
+    <div class="btns">
+      <button class="icon-btn" data-act="search" aria-label="Поиск">🔍</button>
+      <button class="icon-btn" data-act="settings" aria-label="Настройки">⚙︎</button>
+      <button class="icon-btn" data-act="menu" aria-label="Меню">•••</button>
+    </div>
   </header>
+  <div id="banners"></div>
+  <div class="plan-wrap"><div id="plan"></div><div id="side"></div></div>
   <div id="tiles"></div>
 </div>
 <div id="sheetRoot"></div>
@@ -88,8 +161,8 @@ a{color:inherit;text-decoration:none}
 
 <script>
 'use strict';
-const KEYS = {habits:'habits-app-v1', nedelya:'nedelya-v1', celi:'celi-v1', nishi:'nishi-v1', resheniya:'resheniya-v1'};
-const NAMES = {habits:'Привычки', nedelya:'Неделя', celi:'Цели', nishi:'Ниши', resheniya:'Решения'};
+const KEYS = {habits:'habits-app-v1', nedelya:'nedelya-v1', celi:'celi-v1', nishi:'nishi-v1', resheniya:'resheniya-v1', journal:'vaib-journal'};
+const NAMES = {habits:'Привычки', nedelya:'Неделя', celi:'Цели', nishi:'Ниши', resheniya:'Решения', journal:'Дневник дня'};
 const DAYS = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const WD_FULL = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
@@ -199,12 +272,272 @@ function resheniyaTile(){
   return tile('resheniya','⚖️','#5E5CE6', attention ? `<span style="color:var(--warn)">${attention} ⚠️</span>` : '',
     rows || `<div class="empty">Нет решений, ждущих внимания.</div>`);
 }
+/* ============ Дневник дня (утро, вечер, обзор недели) ============ */
+const JKEY = 'vaib-journal';
+function journal(){ const j = read('journal') || {}; j.days = j.days || {}; j.reviews = j.reviews || {}; j.whyHide = j.whyHide || {}; return j; }
+function saveJournal(j){
+  const lim = dkey(addDays(today(), -400));
+  for(const k of Object.keys(j.days)) if(k < lim) delete j.days[k];
+  try { localStorage.setItem(JKEY, JSON.stringify(j)); } catch(e){}
+}
+function jday(j, k){ return j.days[k] = j.days[k] || {top:[], mood:0, win:'', improve:''}; }
+const monKey = d => dkey(addDays(d, -wdi(d)));
+const hm = s => { const [h,m] = (s||'0:0').split(':').map(Number); return h*60 + (m||0); };
+let manualMode = null;   // 'morning' | 'evening' | null — открыто вручную
+
+/* ============ План дня ============ */
+// Все дела на сегодня из разных разделов одним списком
+function planItems(){
+  const t = today(), tk = dkey(t), w = wdi(t);
+  const out = {habits:[], tasks:[], steps:[]};
+  const h = read('habits');
+  if(h && Array.isArray(h.habits)) for(const x of h.habits){
+    if(x.type==='quit' || (Array.isArray(x.days) && !x.days[w])) continue;
+    out.habits.push({ref:'h:'+x.id, text:x.name, done: !!(h.done && h.done[x.id] && h.done[x.id][tk]), color:x.color});
+  }
+  const n = read('nedelya');
+  const fresh = n && n.lastDate === tk;
+  if(fresh) for(const sec of ['req','once']) for(const it of (n[sec] && n[sec][w]) || [])
+    out.tasks.push({ref:`n:${sec}:${w}:${it.id}`, text: it.text, done: !!it.done, color: sec==='req' ? '#FF9500' : '#34C759', link: it.link});
+  const c = read('celi');
+  if(c && Array.isArray(c.goals)){
+    const linked = new Set(out.tasks.map(x => x.link).filter(Boolean));
+    const COL = ['#34C759','#FFCC00','#FF3B30'];
+    for(const col of [2,1,0]) for(const g of c.goals.filter(g => !g.done && g.col===col)) for(const a of g.actions || []){
+      if(a.done || linked.has(g.id+':'+a.id) || out.steps.length >= 3) continue;
+      out.steps.push({ref:`g:${g.id}:${a.id}`, text: a.text, done:false, color: COL[g.col], sub: g.title});
+    }
+  }
+  out.fresh = fresh;
+  return out;
+}
+// Процент дня: привычки + дела «Недели»
+function scoreOf(items){ const all = [...items.habits, ...items.tasks]; const d = all.filter(x => x.done).length; return {done:d, total:all.length, pct: all.length ? Math.round(d/all.length*100) : 0}; }
+function pastScore(k, h, n){
+  const d = parseKey(k), w = wdi(d);
+  let done = 0, total = 0;
+  if(h && Array.isArray(h.habits)) for(const x of h.habits){
+    if(x.type==='quit' || (Array.isArray(x.days) && !x.days[w])) continue;
+    const st = dkey(new Date(x.createdAt || 0)); if(st > k) continue;
+    total++; if(h.done && h.done[x.id] && h.done[x.id][k]) done++;
+  }
+  const hist = n && n.history && n.history[k];
+  if(hist) for(const sec of ['req','once']) for(const x of hist[sec] || []){ total++; if(x.d) done++; }
+  return total ? Math.round(done/total*100) : null;
+}
+const GOOD = 50;
+function chainInfo(todayPct){
+  const h = read('habits'), n = read('nedelya');
+  let chain = 0, t = today();
+  for(let i=1, empty=0; i<730; i++){
+    const p = pastScore(dkey(addDays(t,-i)), h, n);
+    if(p===null){ if(++empty > 14) break; continue; }
+    empty = 0;
+    if(p >= GOOD) chain++; else break;
+  }
+  return {chain: chain + (todayPct >= GOOD ? 1 : 0), todayIn: todayPct >= GOOD};
+}
+function itemRow(it, star, top){
+  const isTop = top.some(x => x.ref===it.ref);
+  return `<div class="pi ${it.done?'done':''}">
+    <button class="cb ${it.done?'on':''}" data-act="p-tog" data-ref="${esc(it.ref)}">${it.done?'✓':''}</button>
+    <span class="dot" style="background:${it.color}"></span>
+    <span class="tx">${esc(it.text)}</span>${it.sub ? `<span class="rt">${esc(it.sub)}</span>` : ''}
+    ${star ? `<button class="star ${isTop?'on':''}" data-act="p-star" data-ref="${esc(it.ref)}" data-text="${esc(it.text)}" aria-label="Главное">⭐</button>` : ''}</div>`;
+}
+function renderPlan(){
+  const st = Vaib.settings(), now = new Date(), mins = now.getHours()*60 + now.getMinutes();
+  const items = planItems(), sc = scoreOf(items), ch = chainInfo(sc.pct);
+  const j = journal(), tk = dkey(today()), day = jday(j, tk);
+  const autoMode = mins < hm(st.morning) ? 'morning' : mins >= hm(st.evening) ? 'evening' : null;
+  const mode = manualMode === 'none' ? null : (manualMode || autoMode);
+  const all = [...items.habits, ...items.tasks, ...items.steps];
+  // главное: связываем с пунктами плана, чтобы галочка была общей
+  const top = day.top.map(x => { const it = x.ref && all.find(a => a.ref===x.ref); return it ? {...x, done: it.done, text: it.text} : x; });
+  const topHtml = top.length ? `<div class="pg">⭐ Главное сегодня</div>` + top.map(x => `<div class="pi ${x.done?'done':''}">
+      <button class="cb ${x.done?'on':''}" data-act="${x.ref ? 'p-tog' : 't-tog'}" data-ref="${esc(x.ref||'')}" data-id="${x.id}">${x.done?'✓':''}</button>
+      <span class="tx">${esc(x.text)}</span>${mode==='morning' ? `<button class="star on" data-act="t-del" data-id="${x.id}" aria-label="Убрать">⭐</button>` : ''}</div>`).join('') : '';
+  let modeHtml = '';
+  if(mode==='morning') modeHtml = `<div class="mbox"><h3>☀️ Утро</h3><p>Выбери до 3 главных дел — нажми ⭐ рядом с делом или впиши своё.</p>
+      <input class="fin" id="topIn" maxlength="200" placeholder="+ Своё главное дело" enterkeyhint="done" autocomplete="off"></div>`;
+  else if(mode==='evening'){
+    const topDone = top.filter(x => x.done).length;
+    modeHtml = `<div class="mbox"><h3>🌙 Итог дня</h3>
+      <p>Сделано ${sc.done} из ${sc.total} (${sc.pct}%)${top.length ? ` · главное: ${topDone} из ${top.length}` : ''}${sc.pct >= GOOD ? ' — день засчитан в цепочку 🔗' : ` — до ${GOOD}% не хватило`}</p>
+      <div class="moods">${['😞','😕','😐','🙂','😄'].map((m,i) => `<button class="${day.mood===i+1?'on':''}" data-act="mood" data-v="${i+1}">${m}</button>`).join('')}</div>
+      <textarea class="fin" data-j="win" rows="2" placeholder="Что получилось сегодня?">${esc(day.win)}</textarea>
+      <textarea class="fin" data-j="improve" rows="2" placeholder="Что улучшить завтра?">${esc(day.improve)}</textarea></div>`;
+  }
+  const lastRev = j.reviews[monKey(addDays(today(), -7))];
+  const star = mode==='morning';
+  const group = (title, list) => list.length ? `<div class="pg">${title}</div>` + list.map(it => itemRow(it, star, top)).join('') : '';
+  document.getElementById('plan').innerHTML = `<div class="plan">
+    <div class="ph"><span class="nm">План дня</span><span class="score" style="color:${sc.total ? (sc.pct>=GOOD ? 'var(--ok)' : 'var(--warn)') : 'var(--muted)'}">${sc.total ? sc.pct + '%' : ''}</span></div>
+    ${sc.total ? `<div class="bar"><i style="width:${sc.pct}%;background:${sc.pct>=GOOD ? 'var(--ok)' : 'var(--warn)'}"></i></div>` : ''}
+    <div class="chain">🔗 Цепочка хороших дней: <b>${ch.chain}</b>${ch.todayIn ? ' (сегодня засчитан)' : sc.total ? ` · сделай ${GOOD}%, чтобы продлить` : ''}</div>
+    <div class="modes"><button class="${mode==='morning'?'on':''}" data-act="mode" data-v="morning">☀️ Утро</button><button class="${mode==='evening'?'on':''}" data-act="mode" data-v="evening">🌙 Вечер</button></div>
+    ${modeHtml}${topHtml}
+    ${group('🔥 Привычки', items.habits)}
+    ${items.fresh || !read('nedelya') ? group('📋 Дела на сегодня', items.tasks) : `<div class="pg">📋 Дела на сегодня</div><div class="note">Загружаю «Неделю»…</div>`}
+    ${group('🎯 Следующие шаги к целям', items.steps)}
+    ${!all.length ? `<div class="empty" style="margin-top:8px">На сегодня ничего нет. Нажми «+», чтобы добавить дело, привычку или цель.</div>` : ''}
+    ${lastRev && lastRev.text ? `<div class="pg">🧭 Мой план на эту неделю</div><div class="note" style="color:var(--text)">${esc(lastRev.text)}</div>` : ''}
+  </div>`;
+  const ti = document.getElementById('topIn');
+  if(ti) ti.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); addTop(ti.value); } });
+}
+function addTop(text, ref){
+  text = (text||'').trim(); if(!text) return;
+  const j = journal(), d = jday(j, dkey(today()));
+  if(ref && d.top.some(x => x.ref===ref)){ d.top = d.top.filter(x => x.ref!==ref); saveJournal(j); render(); return; }
+  if(d.top.length >= 3){ toast('Главных дел — не больше трёх'); return; }
+  d.top.push({id: Vaib.uid('t'), text, ref: ref || null, done:false});
+  saveJournal(j); render();
+  if(!ref){ const ti = document.getElementById('topIn'); if(ti) try { ti.focus({preventScroll:true}); } catch(e){} }
+}
+async function togglePlan(ref){
+  const [kind, a, b, c] = ref.split(':');
+  if(kind==='h') Vaib.toggleHabit(a);
+  else if(kind==='n') await Vaib.toggleNedelya(a, +b, c);
+  else if(kind==='g'){ const cs = read('celi'), g = cs && cs.goals.find(x => x.id===a), act = g && g.actions.find(x => x.id===b); if(act) Vaib.setGoalAction(a, b, !act.done); }
+  render();
+}
+
+/* ============ Боковые карточки: копия, «зачем», обзор ============ */
+function renderBanners(){
+  const st = Vaib.settings(), sync = Vaib.syncStatus(), t = today(), now = new Date(), out = [];
+  const hasData = Object.keys(KEYS).some(a => !isEmpty(a));
+  if(sync.on && sync.err) out.push(`<div class="banner"><span class="e">☁️</span><span class="t">Синхронизация не сработала<small>${esc(sync.err)}</small></span><button class="b" data-act="settings">Открыть</button></div>`);
+  if(!sync.on && hasData){
+    const days = st.backupAt ? Math.floor((Date.now() - st.backupAt) / 864e5) : null;
+    if(days===null || days >= 7) out.push(`<div class="banner"><span class="e">💾</span><span class="t">${days===null ? 'Копии данных ещё нет' : `Последняя копия — ${days} ${plural(days,'день','дня','дней')} назад`}<small>Сохрани в iCloud — или включи синхронизацию в ⚙︎</small></span><button class="b" data-act="export">Сохранить</button></div>`);
+  }
+  const j = journal(), mk = monKey(t);
+  if(wdi(t)===6 && now.getHours() >= 18 && !(j.reviews[mk] && j.reviews[mk].at))
+    out.push(`<div class="banner"><span class="e">📊</span><span class="t">Обзор недели готов<small>Что получилось и что поменять на следующей неделе</small></span><button class="b" data-act="review">Открыть</button></div>`);
+  document.getElementById('banners').innerHTML = out.join('');
+  // «Зачем мне это» — раз в неделю одна из целей напоминает о себе
+  const c = read('celi'), withWhy = c && Array.isArray(c.goals) ? c.goals.filter(g => !g.done && filled(g.why)) : [];
+  let side = '';
+  if(withWhy.length && !j.whyHide[mk]){
+    const g = withWhy[Math.floor(parseKey(mk) / (7*864e5)) % withWhy.length];
+    side = `<div class="banner why"><span class="e">💭</span><span class="t"><b>Зачем мне «${esc(g.title)}»?</b><q>${esc(g.why)}</q></span>
+      <span style="display:flex;flex-direction:column;gap:6px"><button class="b" data-act="why-open" data-id="${g.id}">Цель</button><button class="x" data-act="why-hide" aria-label="Скрыть до следующей недели">×</button></span></div>`;
+  }
+  document.getElementById('side').innerHTML = side;
+}
+function reviewSheet(){
+  const t = today(), mon = addDays(t, -wdi(t)), mk = dkey(mon);
+  const h = read('habits'), n = read('nedelya'), c = read('celi'), j = journal();
+  const days = []; for(let d = mon; d <= t; d = addDays(d,1)) days.push(d);
+  // дела
+  let td = 0, tt = 0;
+  for(const d of days){
+    const k = dkey(d);
+    if(k === dkey(t)){ const it = planItems(); for(const x of it.tasks){ tt++; if(x.done) td++; } }
+    else { const hist = n && n.history && n.history[k]; if(hist) for(const sec of ['req','once']) for(const x of hist[sec] || []){ tt++; if(x.d) td++; } }
+  }
+  // привычки
+  const hab = (h && h.habits || []).filter(x => x.type!=='quit').map(x => {
+    let dn = 0, sch = 0;
+    for(const d of days){ if(Array.isArray(x.days) && !x.days[wdi(d)]) continue; if(dkey(new Date(x.createdAt||0)) > dkey(d)) continue; sch++; if(h.done && h.done[x.id] && h.done[x.id][dkey(d)]) dn++; }
+    return {name: x.name, dn, sch};
+  }).filter(x => x.sch);
+  // хорошие дни
+  let good = 0, counted = 0;
+  for(const d of days){ const p = dkey(d)===dkey(t) ? scoreOf(planItems()).pct : pastScore(dkey(d), h, n); if(p===null) continue; counted++; if(p >= GOOD) good++; }
+  // цели
+  const from = mon.getTime();
+  let steps = 0; const ach = [];
+  if(c && Array.isArray(c.goals)) for(const g of c.goals){
+    for(const a of g.actions || []) if(a.done && a.doneAt && Date.parse(a.doneAt) >= from) steps++;
+    if(g.done && g.doneAt && Date.parse(g.doneAt) >= from) ach.push(g.title);
+  }
+  const moods = days.map(d => j.days[dkey(d)] && j.days[dkey(d)].mood).filter(Boolean);
+  const avgMood = moods.length ? ['😞','😕','😐','🙂','😄'][Math.round(moods.reduce((a,b) => a+b, 0) / moods.length) - 1] : '';
+  const rev = j.reviews[mk] || {};
+  const weak = hab.filter(x => x.dn / x.sch < .5);
+  openSheet(`<h2>📊 Обзор недели</h2>
+    <p>${mon.getDate()} ${MONTHS_GEN[mon.getMonth()]} – ${addDays(mon,6).getDate()} ${MONTHS_GEN[addDays(mon,6).getMonth()]}</p>
+    <div class="rv"><span class="l">📋 Дела «Недели»</span><span class="r">${td} из ${tt}${tt ? ` · ${pct(td,tt)}%` : ''}</span></div>
+    <div class="rv"><span class="l">🔗 Хороших дней (≥${GOOD}%)</span><span class="r">${good} из ${counted}</span></div>
+    <div class="rv"><span class="l">👣 Шагов к целям сделано</span><span class="r">${steps}</span></div>
+    ${ach.length ? `<div class="rv"><span class="l">🏆 Достигнуто: ${ach.map(esc).join(', ')}</span></div>` : ''}
+    ${avgMood ? `<div class="rv"><span class="l">Настроение в среднем</span><span class="r">${avgMood}</span></div>` : ''}
+    ${hab.length ? `<div class="group">Привычки</div>` + hab.map(x => `<div class="rv"><span class="l ${x.dn/x.sch < .5 ? 'warnc' : ''}">${x.dn/x.sch < .5 ? '⚠️ ' : ''}${esc(x.name)}</span><span class="r">${x.dn} из ${x.sch}</span></div>`).join('') : ''}
+    ${weak.length ? `<p>Просели: ${weak.map(x => esc(x.name)).join(', ')}. Может, уменьшить планку или поменять время?</p>` : hab.length ? '<p>Все привычки держатся — отлично 💪</p>' : ''}
+    <div class="group">Что изменить на следующей неделе?</div>
+    <textarea class="fin" id="revText" rows="3" placeholder="Например: ложиться до 23:00, тренировки перенести на утро">${esc(rev.text || '')}</textarea>
+    <button class="btn primary" data-act="review-save">Сохранить</button>
+    <button class="btn" data-act="close">Закрыть</button>`);
+}
+
+/* ============ Настройки ============ */
+const TAB_LIST = [['','🏠','Сегодня'],['habits/','🔥','Привычки'],['nedelya/','📋','Неделя'],['celi/','🎯','Цели'],['nishi/','🧭','Ниши'],['resheniya/','⚖️','Решения']];
+let tabsChanged = false;
+function tabOrder(st){
+  const all = TAB_LIST.map(t => t[0]);
+  const o = Array.isArray(st.tabs) ? st.tabs.filter(p => all.includes(p)) : [];
+  for(const p of all) if(!o.includes(p)) o.push(p);
+  return o;
+}
+function settingsSheet(scrollTo){
+  const st = Vaib.settings(), sync = Vaib.syncStatus(), order = tabOrder(st);
+  const ago = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'только что' : m < 60 ? `${m} мин назад` : m < 1440 ? `${Math.round(m/60)} ч назад` : `${Math.round(m/1440)} дн назад`; };
+  openSheet(`<h2>Настройки</h2>
+    <div class="group" style="margin-top:4px">Тема</div>
+    <div class="chips">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([v,t]) => `<button class="${st.theme===v?'on':''}" data-act="set-theme" data-v="${v}">${t}</button>`).join('')}</div>
+    <div class="group">Цвет</div>
+    <div class="sws">${Vaib.ACCENTS.map(([c,t]) => `<button class="${st.accent===c?'on':''}" data-act="set-accent" data-v="${c}" style="background:${c}" aria-label="${t}"></button>`).join('')}</div>
+    <div class="group">Иконка</div>
+    <div class="icons">${Vaib.ICONS.map(([v,t]) => `<button class="${st.icon===v?'on':''}" data-act="set-icon" data-v="${v}"><img src="icon-${v==='1'?'':v+'-'}180.png" alt="">${t}</button>`).join('')}</div>
+    <p style="font-size:13px">Новая иконка появится, когда добавишь «Вайб» на экран «Домой» заново. ⚠️ На iPhone удаление иконки стирает данные приложения — сначала включи синхронизацию ниже или сохрани копию.</p>
+    <div class="group">Вкладки</div>
+    ${order.map((p,i) => { const t = TAB_LIST.find(x => x[0]===p); const on = p==='' || !(st.hidden||[]).includes(p);
+      return `<div class="srow"><span class="n">${t[1]} ${t[2]}</span>
+        <button class="mv" data-act="tab-mv" data-p="${p}" data-d="-1" ${i===0?'disabled':''} aria-label="Выше">↑</button>
+        <button class="mv" data-act="tab-mv" data-p="${p}" data-d="1" ${i===order.length-1?'disabled':''} aria-label="Ниже">↓</button>
+        ${p==='' ? '<span style="width:50px"></span>' : `<button class="sw ${on?'on':''}" data-act="tab-vis" data-p="${p}" aria-label="Показывать"></button>`}</div>`; }).join('')}
+    <div class="group">Утро и вечер</div>
+    <div class="srow"><span class="n">☀️ Утро — до</span><input class="tin" type="time" data-set="morning" value="${st.morning}"></div>
+    <div class="srow"><span class="n">🌙 Вечер — после</span><input class="tin" type="time" data-set="evening" value="${st.evening}"></div>
+    <div class="group" id="remGroup">Напоминания</div>
+    ${st.reminders.map((r,i) => `<div class="srow"><span class="n">${esc(r.text)}${r.day==='SU' ? ' <span class="muted">· вс</span>' : ''}</span>
+      <input class="tin" type="time" data-rem="${i}" value="${r.t}"><button class="sw ${r.on?'on':''}" data-act="rem-on" data-i="${i}"></button></div>`).join('')}
+    <button class="btn" data-act="ics">📅 Добавить напоминания в Календарь</button>
+    <p style="font-size:13px">Откроется файл с напоминаниями → нажми «Добавить все». Календарь iPhone будет напоминать в это время каждый день, даже без интернета. Поменял время — добавь заново, а старые удали в Календаре.</p>
+    <div class="group" id="syncGroup">Синхронизация iPhone ↔ компьютер</div>
+    ${sync.on ? `<p>✅ Включена. Последняя: ${sync.last ? ago(sync.last) : '—'}${sync.err ? ` · <span class="warnc">${esc(sync.err)}</span>` : ''}.</p>
+        <p style="font-size:13px">Изменения отправляются сами через несколько секунд и подтягиваются при открытии приложения.</p>
+        <button class="btn primary" data-act="sync-now">🔄 Синхронизировать сейчас</button>
+        <button class="btn" data-act="sync-off">Отключить на этом устройстве</button>`
+      : `<p>Данные хранятся в твоём аккаунте GitHub, в скрытой записи. Один раз на каждом устройстве:</p>
+        <ol style="padding-left:20px;color:var(--muted);font-size:15px">
+          <li>Открой <a href="https://github.com/settings/tokens/new?description=Вайб&scopes=gist" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">страницу нового ключа GitHub</a> (войди, если попросит).</li>
+          <li>Expiration: <b style="color:var(--text)">No expiration</b>, галочка <b style="color:var(--text)">gist</b> уже стоит → внизу <b style="color:var(--text)">Generate token</b>.</li>
+          <li>Скопируй ключ (начинается с ghp_) и вставь сюда. На втором устройстве вставь <b style="color:var(--text)">тот же</b> ключ (сохрани его в Заметках).</li>
+        </ol>
+        <input class="fin" id="tokIn" placeholder="ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn primary" data-act="sync-on">☁️ Подключить</button>
+        <p style="font-size:13px">Ключ даёт доступ только к записям Gist и хранится только на этом устройстве.</p>`}
+    <div class="group">Резервная копия</div>
+    <button class="btn" data-act="export">💾 Сохранить копию всего</button>
+    <button class="btn" data-act="import">📂 Восстановить из файла</button>
+    <button class="btn" data-act="close">Готово</button>`);
+  document.querySelectorAll('.sheet [data-set]').forEach(i => i.addEventListener('change', () => { const s2 = Vaib.settings(); if(/^\d{2}:\d{2}$/.test(i.value)){ s2[i.dataset.set] = i.value; Vaib.saveSettings(s2); render(); } }));
+  document.querySelectorAll('.sheet [data-rem]').forEach(i => i.addEventListener('change', () => { const s2 = Vaib.settings(); if(/^\d{2}:\d{2}$/.test(i.value)){ s2.reminders[+i.dataset.rem].t = i.value; Vaib.saveSettings(s2); } }));
+  if(scrollTo){ const el = document.getElementById(scrollTo); if(el) el.scrollIntoView(); }
+}
+function setAndReopen(fn, anchor){ const s2 = Vaib.settings(); fn(s2); Vaib.saveSettings(s2); Vaib.applyTheme(); const sh = document.querySelector('.sheet'); const y = sh ? sh.scrollTop : 0; settingsSheet(); const n = document.querySelector('.sheet'); if(n) n.scrollTop = y; }
+
 function render(){
   const t = new Date(), h = t.getHours();
   document.getElementById('hello').textContent = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
   document.getElementById('dateLabel').textContent = `${WD_FULL[t.getDay()]}, ${t.getDate()} ${MONTHS_GEN[t.getMonth()]}`;
   document.getElementById('tiles').innerHTML = habitsTile() + nedelyaTile() + celiTile() + nishiTile() + resheniyaTile();
+  renderPlan(); renderBanners();
 }
+window.VaibDash = {render: () => { if(!document.querySelector('.sheet') && !typing()) render(); }};
 
 /* ============ Перенос данных и общая копия ============ */
 function detect(obj){
@@ -223,6 +556,7 @@ function isEmpty(app){
   if(app==='nishi') return !(s.niches||[]).length;
   if(app==='resheniya') return !(s.decisions||[]).length;
   if(app==='celi') return !(s.goals||[]).length;
+  if(app==='journal') return !Object.keys(s.days||{}).length;
   if(app==='nedelya') return !['req','once','temp'].some(k => Object.values(s[k]||{}).some(a => Array.isArray(a) && a.length)) && !(s.order||[]).length;
   return true;
 }
@@ -255,6 +589,7 @@ document.getElementById('fileInput').addEventListener('change', e => {
   const files = [...(e.target.files || [])]; e.target.value = '';
   if(files.length) importFiles(files);
 });
+function markBackup(){ const st = Vaib.settings(); st.backupAt = Date.now(); Vaib.saveSettings(st); renderBanners(); }
 async function exportAll(){
   const data = {};
   for(const a of Object.keys(KEYS)){ const s = read(a); if(s) data[a] = s; }
@@ -262,8 +597,9 @@ async function exportAll(){
   const name = `vaib-${dkey(today())}.json`;
   let file = null; try { file = new File([json], name, {type:'application/json'}); } catch(e){}
   if(file && navigator.canShare && navigator.canShare({files:[file]})){
-    try { await navigator.share({files:[file], title:'Вайб — резервная копия'}); return; } catch(e){ if(e && e.name==='AbortError') return; }
+    try { await navigator.share({files:[file], title:'Вайб — резервная копия'}); markBackup(); return; } catch(e){ if(e && e.name==='AbortError') return; }
   }
+  markBackup();
   const url = URL.createObjectURL(new Blob([json], {type:'application/json'}));
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000); toast('Копия сохранена');
@@ -271,7 +607,11 @@ async function exportAll(){
 
 /* ============ Панели ============ */
 function openSheet(html){ document.getElementById('sheetRoot').innerHTML = `<div class="backdrop" data-act="bg"><div class="sheet"><div class="grab"></div>${html}</div></div>`; }
-function closeSheet(){ document.getElementById('sheetRoot').innerHTML = ''; }
+function closeSheet(){
+  document.getElementById('sheetRoot').innerHTML = '';
+  if(tabsChanged){ tabsChanged = false; location.reload(); return; }
+  render();
+}
 document.addEventListener('touchmove', e => {
   if(!document.querySelector('.backdrop')) return;
   const sh = e.target.closest && e.target.closest('.sheet');
@@ -280,6 +620,8 @@ document.addEventListener('touchmove', e => {
 }, {passive:false});
 function menu(){
   openSheet(`<h2>Вайб</h2>
+    <button class="btn" data-act="review">📊 Обзор недели</button>
+    <button class="btn" data-act="settings">⚙︎ Настройки: вид, вкладки, напоминания, синхронизация</button>
     <div class="group" style="margin-top:4px">Перенос из старых приложений</div>
     <ol>
       <li>Открой старое приложение (Привычки, Неделя, Ниши или Решения) → <b>•••</b> или <b>⚙︎</b> → <b>«Сохранить копию»</b> → сохрани в «Файлы».</li>
@@ -293,10 +635,10 @@ function menu(){
     <button class="btn" data-act="export">💾 Сохранить копию всего</button>
     <button class="btn" data-act="import">📂 Восстановить из файла</button>
     <div class="group">iPhone и компьютер</div>
-    <p>Данные на каждом устройстве свои. Чтобы перенести: на одном устройстве «Сохранить копию всего» в iCloud Drive → на другом «Восстановить из файла». Восстановление заменяет данные, поэтому переноси в одну сторону — с того устройства, где данные свежее.</p>
-    <p><b style="color:var(--text)">Установить на Mac:</b> открой ссылку на «Вайб» в Safari → меню «Файл» → «Добавить в Dock». В Chrome: ⋮ → «Сохранить и поделиться» → «Установить страницу как приложение». Переключение разделов: ⌘1–⌘6.</p>
+    <p>Включи синхронизацию в ⚙︎ Настройках — тогда отмеченное на телефоне само появится на компьютере. Без неё данные на каждом устройстве свои, и переносить их можно файлом: «Сохранить копию всего» → на другом устройстве «Восстановить из файла».</p>
+    <p><b style="color:var(--text)">Установить на Mac:</b> открой ссылку на «Вайб» в Safari → меню «Файл» → «Добавить в Dock». В Chrome: ⋮ → «Сохранить и поделиться» → «Установить страницу как приложение». Переключение разделов: ⌘1–⌘6, быстро добавить: ⌘J, поиск: ⌘K.</p>
     <button class="btn" data-act="close">Закрыть</button>
-    <p style="font-size:12px;text-align:center;margin-top:12px">Вайб · версия 3</p>`);
+    <p style="font-size:12px;text-align:center;margin-top:12px">Вайб · версия 4</p>`);
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if(!t) return;
@@ -305,19 +647,67 @@ document.addEventListener('click', e => {
     case 'import': closeSheet(); document.getElementById('fileInput').click(); break;
     case 'export': exportAll(); break;
     case 'bg': if(e.target===t) closeSheet(); break;
+    case 'search': Vaib.search(); break;
+    case 'settings': settingsSheet(); break;
+    case 'review': reviewSheet(); break;
+    case 'review-save': {
+      const j = journal(), mk = monKey(today());
+      j.reviews[mk] = {text: (document.getElementById('revText')?.value || '').trim(), at: Date.now()};
+      saveJournal(j); closeSheet(); toast('Сохранено — покажу это всю следующую неделю'); break;
+    }
+    case 'why-open': Vaib.go('celi/?open=' + t.dataset.id); break;
+    case 'why-hide': { const j = journal(); j.whyHide[monKey(today())] = 1; saveJournal(j); renderBanners(); break; }
+    case 'p-tog': if(t.dataset.ref) togglePlan(t.dataset.ref); break;
+    case 'p-star': addTop(t.dataset.text, t.dataset.ref); break;
+    case 't-tog': { const j = journal(), d = jday(j, dkey(today())), x = d.top.find(y => y.id===t.dataset.id); if(x){ x.done = !x.done; saveJournal(j); render(); } break; }
+    case 't-del': { const j = journal(), d = jday(j, dkey(today())); d.top = d.top.filter(y => y.id!==t.dataset.id); saveJournal(j); render(); break; }
+    case 'mode': { const v = t.dataset.v; const st = Vaib.settings(), mins = new Date().getHours()*60 + new Date().getMinutes();
+      const auto = mins < hm(st.morning) ? 'morning' : mins >= hm(st.evening) ? 'evening' : null;
+      const curM = manualMode === 'none' ? null : (manualMode || auto);
+      manualMode = curM === v ? 'none' : v; renderPlan(); break; }
+    case 'mood': { const j = journal(), d = jday(j, dkey(today())); d.mood = d.mood === +t.dataset.v ? 0 : +t.dataset.v; saveJournal(j); renderPlan(); break; }
+    case 'set-theme': setAndReopen(s2 => s2.theme = t.dataset.v); break;
+    case 'set-accent': setAndReopen(s2 => s2.accent = t.dataset.v); break;
+    case 'set-icon': setAndReopen(s2 => s2.icon = t.dataset.v); break;
+    case 'tab-mv': setAndReopen(s2 => { const o = tabOrder(s2), i = o.indexOf(t.dataset.p), j2 = i + +t.dataset.d; if(j2 < 0 || j2 >= o.length) return; [o[i], o[j2]] = [o[j2], o[i]]; s2.tabs = o; }); tabsChanged = true; break;
+    case 'tab-vis': setAndReopen(s2 => { const h = new Set(s2.hidden || []); h.has(t.dataset.p) ? h.delete(t.dataset.p) : h.add(t.dataset.p); s2.hidden = [...h]; }); tabsChanged = true; break;
+    case 'rem-on': setAndReopen(s2 => { const r = s2.reminders[+t.dataset.i]; r.on = !r.on; }); break;
+    case 'ics': Vaib.downloadIcs(); break;
+    case 'sync-on': {
+      const tok = document.getElementById('tokIn')?.value || '';
+      t.disabled = true; t.textContent = 'Подключаю…';
+      Vaib.connectSync(tok).then(r => { toast(r==='created' ? '☁️ Облако создано — подключи второе устройство тем же ключом' : '☁️ Подключено к облаку'); settingsSheet('syncGroup'); render(); })
+        .catch(err => { t.disabled = false; t.textContent = '☁️ Подключить'; alert(err.message || 'Не получилось подключиться'); });
+      break;
+    }
+    case 'sync-now': t.textContent = 'Синхронизирую…'; Vaib.sync().then(() => { settingsSheet('syncGroup'); toast('Готово'); }); break;
+    case 'sync-off': if(confirm('Отключить синхронизацию на этом устройстве? Данные останутся и здесь, и в облаке.')){ Vaib.disconnectSync(); settingsSheet('syncGroup'); } break;
     case 'close': closeSheet(); break;
   }
+});
+let jTimer = null;
+document.addEventListener('input', e => {
+  const f = e.target.dataset && e.target.dataset.j; if(!f) return;
+  clearTimeout(jTimer); const v = e.target.value;
+  jTimer = setTimeout(() => { const j = journal(), d = jday(j, dkey(today())); d[f] = v; saveJournal(j); }, 400);
+});
+document.addEventListener('focusout', e => {
+  const f = e.target.dataset && e.target.dataset.j; if(!f) return;
+  clearTimeout(jTimer); const j = journal(), d = jday(j, dkey(today())); d[f] = e.target.value; saveJournal(j);
 });
 let toastTimer = null;
 function toast(m){ const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1800); }
 
-document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') render(); });
+const typing = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA/.test(a.tagName); };
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible' && !typing() && !document.querySelector('.sheet')) Vaib.ensureNedelya().then(render); });
+setInterval(() => { if(!typing() && !document.querySelector('.sheet')) render(); }, 60000);
 window.addEventListener('pageshow', render);   // вернулись кнопкой «назад» — обновить сводку
 if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 render();
+Vaib.ensureNedelya().then(() => { if(!typing()) render(); });
 </script>
 <script src="tabbar.js"></script>
 </body>

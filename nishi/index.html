@@ -135,6 +135,7 @@ svg.chart{width:100%;height:120px;display:block}
   opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
+<script src="../core.js"></script>
 </head>
 <body>
 
@@ -222,6 +223,25 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch
 function saveUi(){ try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch(e){} }
 const nicheById = id => state.niches.find(n => n.id===id);
 const last = n => n.evals[n.evals.length-1];
+// Ниша → «Решения»: черновик решения «запускать или нет», оценки ниши уже стоят в матрице
+function nicheToDecision(id){
+  const n = nicheById(id); if(!n || !window.Vaib) return;
+  const r = Vaib.read('resheniya') || {version:1, decisions:[], templates:[]};
+  const ex = r.decisions.find(d => d.niche===id && d.status!=='closed');
+  if(ex && !confirm('По этой нише уже есть решение. Создать новое (с текущими оценками)?\n\nОтмена — открыть существующее.')){ Vaib.go('resheniya/?open=' + ex.id); return; }
+  const l = last(n), [vt] = verdict(l.total);
+  const u = () => Vaib.uid('x');
+  const crit = CRITERIA.map(([c,w]) => ({id: u(), name: c, w}));
+  const a1 = {id: u(), name: `Запускать «${n.name}»`}, a2 = {id: u(), name: 'Не запускать — искать другую нишу'};
+  const scores = {[a1.id]: Object.fromEntries(crit.map((c,i) => [c.id, l.scores[i]])), [a2.id]: Object.fromEntries(crit.map(c => [c.id, 5]))};
+  const d = {id: u(), title: `Запускать нишу «${n.name}»?`, created: new Date().toISOString(), status:'draft', niche: id,
+    type:'', problem: `Решить, стоит ли запускать бизнес в нише «${n.name}».`, goal:'',
+    facts: [`Оценка ниши: ${fmt(l.total)} из 100 — ${vt} (${fmtDate(l.date)})`].concat(n.notes && n.notes.trim() ? [n.notes.trim().slice(0,500)] : []),
+    alts: [a1, a2], crit, scores};
+  r.decisions.push(d);
+  Vaib.write('resheniya', r);
+  Vaib.go('resheniya/?open=' + d.id);
+}
 const prev = n => n.evals.length > 1 ? n.evals[n.evals.length-2] : null;
 
 /* ============ Главный экран ============ */
@@ -413,6 +433,7 @@ function renderDetail(){
         <span>${p ? `к прошлой: ${deltaHtml(l.total - p.total) || 'без изменений'}` : 'первая оценка'}</span></div>
     </div>
     <button class="btn primary" data-act="reeval">🔄 Переоценить</button>
+    <button class="btn" data-act="to-decision">⚖️ Принять решение по нише</button>
 
     <div class="section-title">Критерии · последняя оценка</div>
     <div class="card" style="padding:6px 14px">${crit}</div>
@@ -465,7 +486,7 @@ function menuSheet(){
     <button class="btn primary" data-act="export">💾 Сохранить копию</button>
     <button class="btn" data-act="import">📂 Загрузить из файла</button>
     <button class="btn" data-act="sheet-close">Закрыть</button>
-    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 1</p>`);
+    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 2</p>`);
 }
 function detailMenu(){
   openSheet(`<h2>Действия</h2>
@@ -523,6 +544,7 @@ document.addEventListener('click', e => {
     case 'eval-save': saveEval(); break;
     case 'detail-back': closeDetail(); break;
     case 'reeval': flushNotes(); openEval(detailId); break;
+    case 'to-decision': flushNotes(); nicheToDecision(detailId); break;
     case 'detail-menu': flushNotes(); detailMenu(); break;
     case 'rename': {
       const n = nicheById(detailId); closeSheet();
@@ -565,6 +587,11 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
   window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js', {scope:'../'}).catch(()=>{}));
 }
 renderMain();
+if(window.Vaib){
+  const op = Vaib.param('open'), nw = Vaib.param('new');
+  if(op && nicheById(op)){ Vaib.clearParams(); openDetail(op); }
+  else if(nw){ Vaib.clearParams(); openEval(null); const i = document.getElementById('evName'); if(i) i.value = nw.slice(0,80); }
+}
 </script>
 <script src="../tabbar.js" data-toast="bottom"></script>
 </body>

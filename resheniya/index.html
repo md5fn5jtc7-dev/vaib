@@ -161,6 +161,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
+<script src="../core.js"></script>
 </head>
 <body>
 
@@ -834,7 +835,7 @@ function menuSheet(){
     <button class="btn primary" data-act="export">💾 Сохранить копию</button>
     <button class="btn" data-act="import">📂 Загрузить из файла</button>
     <button class="btn" data-act="sheet-close">Закрыть</button>
-    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 1</p>`);
+    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 2</p>`);
 }
 function dMenu(){
   openSheet(`<h2>Действия</h2>
@@ -960,6 +961,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
   window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js', {scope:'../'}).catch(()=>{}));
 }
 renderMain();
+if(window.Vaib){ const op = Vaib.param('open'); if(op && decById(op)){ Vaib.clearParams(); openDecision(op); } }
 </script>
 <script src="../tabbar.js" data-toast="bottom"></script>
 </body>

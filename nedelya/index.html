@@ -167,7 +167,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   opacity:0;transition:.25s;pointer-events:none;display:flex;align-items:center;gap:12px;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{color:#64D2FF;font-weight:700;padding:4px 6px}
+/* повторяющиеся дела и наборы */
+.rule{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--line);font-size:16px}
+.rule>span{flex:1;min-width:0}
+.rule small{display:block;color:var(--muted);font-size:13px}
+.rule .x{width:34px;height:34px;border-radius:17px;background:var(--field);font-size:18px;color:var(--muted);flex:none;text-align:center}
+.rule .mini{padding:7px 12px;border-radius:16px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;flex:none}
+.rk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.rk button{padding:8px 12px;border-radius:18px;background:var(--field);font-size:15px;font-weight:600}
+.rk button.on{background:var(--accent);color:#fff}
+.link-btn{color:var(--accent);font-weight:600;font-size:15px;padding:4px 2px}
+.sets-btn{display:block;margin:8px 2px 0;color:var(--temp);font-weight:700;font-size:15px}
+.ssec{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;margin:12px 2px 2px}
+select.field{-webkit-appearance:none;appearance:none}
 </style>
+<script src="../core.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -225,7 +239,7 @@ const fmtDate = d => `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`;
 /* ============ Данные ============ */
 function emptyState(){
   const w = () => ({0:[],1:[],2:[],3:[],4:[],5:[],6:[]});
-  return {version:3, req:w(), once:w(), temp:w(), order:[], lastDate:null, history:{}};
+  return {version:3, req:w(), once:w(), temp:w(), order:[], lastDate:null, history:{}, rules:[], gen:{}, sets:[]};
 }
 function normItems(arr, withCat){
   return (Array.isArray(arr) ? arr : []).filter(x => x && typeof x.text==='string' && x.text.trim())
@@ -234,6 +248,8 @@ function normItems(arr, withCat){
       if(Number.isInteger(x.moved) && x.moved>=0 && x.moved<7) it.moved = x.moved;
       if(typeof x.note==='string' && x.note.trim()) it.note = x.note.slice(0,500);
       if(withCat) it.cat = normCat(x.cat);
+      if(typeof x.link==='string') it.link = x.link;      // шаг цели из «Целей»
+      if(typeof x.rule==='string') it.rule = x.rule;      // создано повторяющимся делом
       return it;
     });
 }
@@ -245,6 +261,11 @@ function normalize(s){
     for(let d=0; d<7; d++) out[sec][d] = normItems(s[sec][d], sec==='temp');
   }
   out.order = normItems(s.order, true);
+  if(Array.isArray(s.rules)) out.rules = s.rules.filter(r => r && typeof r.text==='string' && ['2w','month'].includes(r.kind) && /^\d{4}-\d{2}-\d{2}$/.test(r.start))
+    .map(r => ({id: typeof r.id==='string' ? r.id : uid(), text: r.text.slice(0,300), kind: r.kind, start: r.start, dom: Math.min(31, Math.max(1, +r.dom || 1))}));
+  if(s.gen && typeof s.gen==='object') for(const k of Object.keys(s.gen)) out.gen[k] = 1;
+  if(Array.isArray(s.sets)) out.sets = s.sets.filter(x => x && typeof x.name==='string').map(x => ({id: typeof x.id==='string' ? x.id : uid(), name: x.name.slice(0,60),
+    items: (Array.isArray(x.items) ? x.items : []).filter(i => i && typeof i.text==='string' && i.text.trim()).map(i => ({text: i.text.slice(0,300), cat: normCat(i.cat)}))}));
   if(typeof s.lastDate==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s.lastDate)) out.lastDate = s.lastDate;
   if(s.history && typeof s.history==='object'){
     for(const [k,v] of Object.entries(s.history)){
@@ -371,6 +392,7 @@ function weekStats(){
 }
 
 /* ============ Отрисовка ============ */
+function goalTitle(link){ const r = window.Vaib && Vaib.goalOfLink(link); return r ? (r.goal.title || 'цель') : 'шаг цели'; }
 function itemHtml(it, w, sec){
   return `<li class="item ${it.done?'done':''}" data-id="${it.id}" data-day="${w}" data-sec="${sec}">
     <div class="edit-bg">✎ Изменить</div><div class="del-bg">Удалить</div>
@@ -378,6 +400,8 @@ function itemHtml(it, w, sec){
       <button class="cb" data-act="toggle" aria-label="${it.done?'Снять отметку':'Отметить'}">${it.done?'✓':''}</button>
       <span class="txt" data-act="edit"><span class="tt">${esc(it.text)}</span>${
         it.moved!==undefined && sec==='once' ? `<small class="moved">↪ перенесено с ${DAYS_GEN[it.moved]}</small>` : ''}${
+        it.link ? `<small class="moved">🎯 ${esc(goalTitle(it.link))}</small>` : ''}${
+        it.rule ? `<small class="moved">🔁 повторяющееся</small>` : ''}${
         it.note ? `<small class="note">📝 ${esc(it.note)}</small>` : ''}</span>
     </div></li>`;
 }
@@ -423,6 +447,7 @@ function dayHtml(w, date, offset){
       <div class="temp-body ${open?'':'hidden'}">${CATS.map((c,ci) => `<div class="cat">
         <div class="cat-head">${c}<span id="cc-${w}-${ci}"></span></div>
         <ul class="items" id="l-${w}-temp-${ci}"></ul>${addHtml(w,'temp',ci)}</div>`).join('')}
+        <button class="sets-btn" data-act="sets" data-day="${w}">📦 Наборы покупок</button>
         <p class="sum" style="margin:6px 2px 8px">Что не отмечено к концу дня — переедет в 🛒 «Нужно заказать».</p></div>
     </div>
   </section>`;
@@ -515,6 +540,8 @@ function itemAct(a, li){
   if(a==='toggle'){
     const f = findItem(li); if(f.idx<0) return;
     commit(() => { f.arr[f.idx].done = !f.arr[f.idx].done; });
+    const it = f.arr[f.idx];
+    if(it && it.link && window.Vaib){ const [g, a2] = it.link.split(':'); Vaib.setGoalAction(g, a2, it.done, 'nedelya'); }
     refresh(f.w, f.sec);
   } else if(a==='edit') startEdit(li);
 }
@@ -811,6 +838,22 @@ document.addEventListener('click', e => {
       break;
     }
     case 'history': historySheet(); break;
+    case 'rules': rulesSheet(); break;
+    case 'r-kind': ruleKind = t.dataset.k; document.querySelectorAll('#rKind button').forEach(b => b.classList.toggle('on', b===t)); renderRuleOpts(); break;
+    case 'r-day': t.classList.toggle('on'); break;
+    case 'r-all': { const bs = document.querySelectorAll('#rDays button'); const all = [...bs].every(b => b.classList.contains('on')); bs.forEach(b => b.classList.toggle('on', !all)); break; }
+    case 'rule-add': addRule(); break;
+    case 'rule-del': delRule(t.dataset.id); break;
+    case 'sets': setsSheet(+t.dataset.day); break;
+    case 'set-apply': applySet(t.dataset.id, +t.dataset.day); break;
+    case 'set-from': setFromList(+t.dataset.day); break;
+    case 'set-new': { const n = prompt('Название набора', 'Еженедельный закуп'); if(n && n.trim()){ const st = {id: uid(), name: n.trim().slice(0,60), items: []}; commit(() => state.sets.push(st)); setEditSheet(st.id); } break; }
+    case 'set-edit': setEditSheet(t.dataset.id); break;
+    case 'set-item-add': setItemAdd(); break;
+    case 'set-item-del': { const st = setById(setEd.id); if(st){ commit(() => st.items.splice(+t.dataset.i, 1)); setEditSheet(st.id); } break; }
+    case 'set-rename': { const st = setById(setEd.id); const n = st && prompt('Название набора', st.name); if(n && n.trim()){ commit(() => st.name = n.trim().slice(0,60)); setEditSheet(st.id); } break; }
+    case 'set-del': { const st = setById(setEd.id); if(st && confirm(`Удалить набор «${st.name}»?`)){ commit(() => state.sets = state.sets.filter(x => x!==st)); setsSheet(setEd.day); } break; }
+    case 'set-back': setsSheet(setEd.day); break;
     case 'order-toggle': ui.orderClosed = !ui.orderClosed; saveUi(); renderOrder(); break;
     case 'undo': undo(); break;
     case 'redo': redo(); break;
@@ -834,6 +877,152 @@ document.addEventListener('click', e => {
       break;
   }
 });
+
+/* ============ Повторяющиеся дела ============ */
+// «По дням недели» — это обычные обязательные дела сразу на несколько дней.
+// «Раз в 2 недели» и «Раз в месяц» — правила: дело само появляется в нужный день как разовое.
+const DAYS_SHORT = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+let ruleKind = 'days';
+function ruleHits(r, d){
+  const k = dkey(d); if(k < r.start) return false;
+  if(r.kind==='2w') return Math.round((d - parseKey(r.start)) / 864e5) % 14 === 0;
+  if(r.kind==='month'){ const last = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(); return d.getDate() === Math.min(r.dom, last); }
+  return false;
+}
+function ruleDesc(r){
+  if(r.kind==='2w'){ const d = parseKey(r.start); return `раз в 2 недели, ${DAYS_ACC[wdi(d)]} · с ${fmtDate(d)}`; }
+  return `каждый месяц, ${r.dom}-го числа`;
+}
+function materialize(){
+  const t = today(), lim = dkey(addDays(t, -40));
+  let n = 0;
+  for(const k of Object.keys(state.gen)) if(k.slice(-10) < lim) delete state.gen[k];
+  for(let i=0; i<7; i++){
+    const d = addDays(t,i), k = dkey(d);
+    for(const r of state.rules){
+      if(!ruleHits(r, d) || state.gen[r.id+'|'+k]) continue;
+      state.gen[r.id+'|'+k] = 1;
+      state.once[wdi(d)].push({id: uid(), text: r.text, done: false, rule: r.id}); n++;
+    }
+  }
+  if(n) save();
+  return n;
+}
+function renderRuleOpts(){
+  const box = document.getElementById('rOpts'); if(!box) return;
+  const t = today();
+  box.innerHTML = ruleKind==='days'
+    ? `<div class="rk" id="rDays">${DAYS_SHORT.map((d,i) => `<button data-act="r-day" data-i="${i}">${d}</button>`).join('')}</div>
+       <button class="link-btn" data-act="r-all">Каждый день</button>
+       <p class="sum">Попадёт в «Обязательные» выбранных дней и будет повторяться каждую неделю.</p>`
+    : ruleKind==='2w'
+    ? `<div class="lbl">Первый раз</div><input class="field" type="date" id="rStart" value="${dkey(t)}">
+       <p class="sum">Дальше — каждые 14 дней в тот же день недели.</p>`
+    : `<div class="lbl">Какого числа</div><input class="field" type="number" id="rDom" min="1" max="31" inputmode="numeric" value="${t.getDate()}">
+       <p class="sum">Если в месяце нет такого числа (например, 31-го), дело появится в последний день месяца.</p>`;
+}
+function rulesSheet(){
+  ruleKind = 'days';
+  const list = state.rules.map(r => `<div class="rule"><span>${esc(r.text)}<small>${ruleDesc(r)}</small></span>
+    <button class="x" data-act="rule-del" data-id="${r.id}" aria-label="Удалить">×</button></div>`).join('');
+  openSheet(`<h2>🔁 Повторяющиеся дела</h2>
+    ${list ? `<div class="lbl">Мои правила</div>${list}` : ''}
+    <div class="lbl">Новое дело</div>
+    <input class="field" id="rText" maxlength="300" placeholder="Например: оплатить интернет" autocomplete="off" enterkeyhint="done">
+    <div class="lbl">Как часто</div>
+    <div class="rk" id="rKind"><button class="on" data-act="r-kind" data-k="days">По дням недели</button><button data-act="r-kind" data-k="2w">Раз в 2 недели</button><button data-act="r-kind" data-k="month">Раз в месяц</button></div>
+    <div id="rOpts"></div>
+    <button class="btn primary" data-act="rule-add">Добавить</button>
+    <button class="btn" data-act="sheet-close">Закрыть</button>`);
+  renderRuleOpts();
+}
+function addRule(){
+  const text = (document.getElementById('rText')?.value || '').trim();
+  if(!text){ toast('Напиши, что за дело'); return; }
+  if(ruleKind==='days'){
+    const days = [...document.querySelectorAll('#rDays button.on')].map(b => +b.dataset.i);
+    if(!days.length){ toast('Выбери дни недели'); return; }
+    commit(() => days.forEach(w => state.req[w].push({id: uid(), text, done:false})));
+    closeSheet(); renderAll();
+    toast(`В обязательные: ${days.length===7 ? 'каждый день' : days.map(i => DAYS_SHORT[i]).join(', ')}`);
+    return;
+  }
+  const r = {id: uid(), text, kind: ruleKind, start: dkey(today()), dom: 1};
+  if(ruleKind==='2w'){ const v = document.getElementById('rStart').value; if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ toast('Выбери дату'); return; } r.start = v; }
+  else { r.dom = Math.min(31, Math.max(1, +document.getElementById('rDom').value || 1)); }
+  commit(() => state.rules.push(r));
+  const n = materialize();
+  rulesSheet(); renderAll();
+  toast(n ? 'Добавлено — уже стоит на ближайшей неделе' : 'Добавлено — появится в нужный день');
+}
+function delRule(id){
+  const r = state.rules.find(x => x.id===id); if(!r) return;
+  if(!confirm(`Больше не повторять «${r.text}»? Невыполненные дела по этому правилу на этой неделе тоже уберутся.`)) return;
+  commit(() => {
+    state.rules = state.rules.filter(x => x.id!==id);
+    for(let w=0; w<7; w++) state.once[w] = state.once[w].filter(x => !(x.rule===id && !x.done));
+  });
+  rulesSheet(); renderAll();
+}
+
+/* ============ Наборы покупок ============ */
+let setEd = null;   // {id, day}
+const setById = id => state.sets.find(x => x.id===id);
+function setsSheet(w){
+  setEd = {id:null, day:w};
+  const t = today(), off = (w - wdi(t) + 7) % 7;
+  const dayName = off===0 ? 'сегодня' : off===1 ? 'завтра' : DAYS_ACC[w];
+  openSheet(`<h2>📦 Наборы покупок</h2>
+    <p>Одна кнопка — и весь набор в списке на ${dayName}. Что уже есть в списке, не задвоится.</p>
+    ${state.sets.map(st => `<div class="rule"><span>${esc(st.name)}<small>${st.items.length} ${plural(st.items.length,'позиция','позиции','позиций')}</small></span>
+      <button class="mini" data-act="set-apply" data-id="${st.id}" data-day="${w}">Добавить</button>
+      <button class="x" data-act="set-edit" data-id="${st.id}" aria-label="Изменить">✎</button></div>`).join('') || '<p>Пока нет наборов. Например: «Шашлыки», «Еженедельный закуп».</p>'}
+    ${state.temp[w].length ? `<button class="btn" data-act="set-from" data-day="${w}">➕ Сохранить текущий список как набор</button>` : ''}
+    <button class="btn" data-act="set-new">➕ Новый набор</button>
+    <button class="btn" data-act="sheet-close">Закрыть</button>`);
+}
+function applySet(id, w){
+  const st = setById(id); if(!st) return;
+  const have = new Set(state.temp[w].map(x => normCat(x.cat) + '|' + x.text.trim().toLowerCase()));
+  let n = 0;
+  commit(() => { for(const i of st.items){ const k = normCat(i.cat) + '|' + i.text.trim().toLowerCase(); if(have.has(k)) continue; have.add(k); state.temp[w].push({id: uid(), text: i.text, done:false, cat: normCat(i.cat)}); n++; } });
+  ui.open[w] = true; ui.days[w] = true; saveUi();
+  closeSheet(); renderAll();
+  toast(n ? `📦 Добавлено: ${n}` : 'Всё из набора уже в списке');
+}
+function setFromList(w){
+  const n = prompt('Название набора', 'Мой список');
+  if(!n || !n.trim()) return;
+  const st = {id: uid(), name: n.trim().slice(0,60), items: state.temp[w].map(x => ({text: x.text, cat: normCat(x.cat)}))};
+  commit(() => state.sets.push(st));
+  setsSheet(w); toast('Набор сохранён');
+}
+function setEditSheet(id){
+  const st = setById(id); if(!st) return;
+  setEd = {id, day: setEd ? setEd.day : wdi(today())};
+  const groups = CATS.map(c => { const its = st.items.map((x,i) => [x,i]).filter(([x]) => x.cat===c); return its.length ? `<div class="ssec">${c}</div>` +
+    its.map(([x,i]) => `<div class="rule"><span>${esc(x.text)}</span><button class="x" data-act="set-item-del" data-i="${i}" aria-label="Убрать">×</button></div>`).join('') : ''; }).join('');
+  openSheet(`<h2>📦 ${esc(st.name)}</h2>
+    ${groups || '<p>Набор пустой — добавь позиции ниже.</p>'}
+    <div class="lbl">Добавить позицию</div>
+    <input class="field" id="sText" maxlength="300" placeholder="Например: уголь" autocomplete="off" enterkeyhint="done">
+    <select class="field" id="sCat">${CATS.map(c => `<option${c===OTHER?' selected':''}>${c}</option>`).join('')}</select>
+    <button class="btn primary" data-act="set-item-add">Добавить в набор</button>
+    <button class="btn" data-act="set-rename">✎ Переименовать</button>
+    <button class="btn red" data-act="set-del">🗑 Удалить набор</button>
+    <button class="btn" data-act="set-back">‹ К наборам</button>`);
+  const inp = document.getElementById('sText');
+  inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); setItemAdd(); } });
+}
+function setItemAdd(){
+  const st = setById(setEd && setEd.id); const inp = document.getElementById('sText'); if(!st || !inp) return;
+  const v = inp.value.trim(); if(!v) return;
+  const cat = normCat(document.getElementById('sCat').value);
+  commit(() => st.items.push({text: v, cat}));
+  setEditSheet(st.id);
+  const ni = document.getElementById('sText'); document.getElementById('sCat').value = cat;
+  try { ni.focus({preventScroll:true}); } catch(_){}
+}
 
 /* ============ История ============ */
 function historySheet(){
@@ -936,12 +1125,15 @@ function menuSheet(){
       <li>Нажмите на название дня, чтобы свернуть или развернуть его.</li>
       <li>↶ ↷ вверху — отменить и повторить действие.</li>
     </ul>
+    <div class="group-title">Повторы и наборы</div>
+    <button class="btn" data-act="rules">🔁 Повторяющиеся дела</button>
+    <p style="font-size:13px;margin:6px 2px 0">По дням недели, раз в 2 недели или раз в месяц. Наборы покупок — кнопка «📦» внутри «Списка на день».</p>
     <div class="group-title">Резервная копия</div>
     <p>Всё хранится только на этом телефоне. Сохраняйте копию в «Файлы» или iCloud.</p>
     <button class="btn primary" data-act="export">💾 Сохранить копию</button>
     <button class="btn" data-act="import">📂 Загрузить из файла</button>
     <button class="btn" data-act="sheet-close">Закрыть</button>
-    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 9</p>`);
+    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 10</p>`);
 }
 async function exportData(){
   const json = JSON.stringify(state, null, 2), name = `nedelya-${dkey(today())}.json`;
@@ -1019,7 +1211,8 @@ function toast(text, btnText, onBtn){
 /* ============ Старт и смена дня ============ */
 function tick(){
   if(editing || dg || (document.activeElement && document.activeElement.matches && document.activeElement.matches('input'))) return;
-  if(rollover()) renderAll(); else renderMeta();
+  const r = rollover(), m = materialize();
+  if(r || m) renderAll(); else renderMeta();
 }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') tick(); });
 setInterval(tick, 60000);
@@ -1030,6 +1223,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
 }
 
 rollover();
+materialize();
 renderAll();
 updateUndo();
 </script>

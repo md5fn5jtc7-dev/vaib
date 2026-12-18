@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Цели</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Вайб">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-180.png">
+<link rel="stylesheet" href="../tabbar.css">
+<style>
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --text:#1C1C1E; --muted:#8E8E93; --line:#E5E5EA; --field:#F2F2F7; --sheet:#FFFFFF;
+  --accent:#0A84FF; --ok:#34C759; --danger:#FF3B30;
+  --c0:#34C759; --c1:#FFCC00; --c2:#FF3B30;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 3px 10px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#000; --card:#1C1C1E; --text:#F2F2F7; --line:#2C2C2E; --field:#2C2C2E; --sheet:#1C1C1E; --shadow:none; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+[data-act]{cursor:pointer}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.wrap{max-width:700px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 12px 28px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 4px 14px}
+.top .sub{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.top h1{margin:2px 0 0;font-size:34px;font-weight:800;letter-spacing:-.02em}
+.icon-btn{width:40px;height:40px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-size:19px;color:var(--accent);font-weight:700;flex:none}
+
+/* ---------- доска ---------- */
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start}
+.col{background:color-mix(in srgb,var(--cc) 10%,var(--bg));border-radius:14px;padding:6px;min-height:160px;transition:box-shadow .15s}
+.col.drop{box-shadow:0 0 0 2px var(--cc)}
+.col-h{display:block;width:100%;text-align:center;padding:6px 2px 8px}
+.col-h .dot{display:block;height:6px;border-radius:3px;background:var(--cc);margin:0 6px 6px}
+.col-h .cn{font-size:13px;font-weight:800;line-height:1.15;word-break:break-word}
+.col-h .cnt{font-size:12px;color:var(--muted);font-weight:600}
+.cards{min-height:30px}
+.gcard{display:block;width:100%;background:var(--card);border-radius:10px;padding:8px 7px 7px;margin-bottom:6px;box-shadow:var(--shadow);
+  border-left:4px solid var(--cc);text-align:left}
+.gcard:active{transform:scale(.98)}
+.gcard .gt{font-size:14px;font-weight:700;line-height:1.25;word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.gcard .gm{font-size:11px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.gcard .late{color:var(--danger);font-weight:700}
+.mini{height:4px;border-radius:2px;background:var(--field);overflow:hidden;margin-top:5px}
+.mini i{display:block;height:100%;background:var(--cc)}
+.gcard.dragged{display:none}
+.ph{border:2px dashed var(--cc);border-radius:10px;margin-bottom:6px;background:color-mix(in srgb,var(--cc) 10%,transparent)}
+.ghost{position:fixed;z-index:80;pointer-events:none;transform:rotate(2deg) scale(1.04);box-shadow:0 12px 30px rgba(0,0,0,.25)!important;margin:0}
+.add-goal{display:block;width:100%;padding:8px 2px;border-radius:10px;border:1.5px dashed color-mix(in srgb,var(--cc) 60%,transparent);
+  color:var(--text);font-size:13px;font-weight:700;text-align:center;opacity:.75}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin:8px 4px 0}
+
+/* ---------- общий список действий ---------- */
+.section-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;margin:24px 6px 8px;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:baseline}
+.section-title button{color:var(--accent);text-transform:none;font-size:14px;font-weight:600;letter-spacing:0}
+.list{background:var(--card);border-radius:16px;padding:4px 12px;box-shadow:var(--shadow)}
+.arow{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.arow:first-child{border-top:0}
+.cb{width:26px;height:26px;border-radius:13px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none}
+.cb.on{background:var(--ok);border-color:var(--ok)}
+.arow .at{flex:1;min-width:0;font-size:16px;word-break:break-word}
+.arow.done .at{color:var(--muted);text-decoration:line-through}
+.tag{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;
+  background:color-mix(in srgb,var(--cc) 20%,transparent);color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+.tag::before{content:"";display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--cc);margin-right:5px;vertical-align:1px}
+.empty{font-size:15px;color:var(--muted);padding:12px 2px}
+.ach{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.ach:first-child{border-top:0}
+.ach .t{flex:1;font-weight:600}
+.ach .d{font-size:13px;color:var(--muted)}
+
+/* ---------- экран цели ---------- */
+.screen{position:fixed;inset:0;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:10;animation:slide .25s ease}
+@keyframes slide{from{transform:translateX(100%)}to{transform:none}}
+.bar-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.back{color:var(--accent);font-size:17px;font-weight:500;padding:8px 0;display:flex;align-items:center;gap:2px}
+.back span{font-size:28px;line-height:0;margin-top:-2px}
+.title-in{display:block;width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:26px;font-weight:800;outline:none;padding:4px 2px;resize:none;overflow:hidden;line-height:1.2}
+.title-in::placeholder{color:var(--muted)}
+.card{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:10px}
+.lbl{font-size:13px;font-weight:700;color:var(--muted);margin:12px 2px 6px;text-transform:uppercase;letter-spacing:.02em}
+.lbl:first-child{margin-top:0}
+.colsel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.colsel button{padding:10px 4px;border-radius:12px;background:var(--field);font-size:13px;font-weight:700;text-align:center;border:2px solid transparent;word-break:break-word}
+.colsel button.on{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 18%,var(--card))}
+.colsel button i{display:block;height:5px;border-radius:3px;background:var(--cc);margin:0 10px 6px}
+textarea.ta,input.in,textarea.in{display:block;width:100%;border:0;border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;outline:none;resize:none}
+textarea.ta{min-height:64px;overflow:hidden}
+textarea.in{min-height:42px;overflow:hidden}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;margin:2px 2px 8px}
+.prog .bar{flex:1;height:8px;border-radius:4px;background:var(--field);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--cc)}
+.act{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
+.act .in{flex:1}
+.act .cb{margin-top:8px}
+.x{width:32px;height:32px;border-radius:16px;color:var(--muted);font-size:20px;display:grid;place-items:center;flex:none;margin-top:5px}
+.add-in{background:transparent!important;border:1.5px dashed var(--line)!important}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;font-weight:700;font-size:17px;text-align:center;margin-top:10px;background:var(--card);box-shadow:var(--shadow)}
+.btn.gold{background:#FFB800;color:#1C1C1E}
+.btn.red{color:var(--danger)}
+.late-note{color:var(--danger);font-size:13px;font-weight:700;margin-top:6px}
+
+/* ---------- панели ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--sheet);width:100%;max-width:600px;max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;
+  padding:8px 18px calc(env(safe-area-inset-bottom) + 18px);animation:up .25s ease}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h2{font-size:20px;margin:4px 0 12px}
+.sheet p{color:var(--muted);font-size:15px}
+.sheet .btn{background:var(--field);box-shadow:none}
+.sheet .btn.primary{background:var(--accent);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,20px);
+  background:rgba(30,30,30,.94);color:#fff;padding:10px 12px 10px 18px;border-radius:22px;font-size:15px;z-index:100;
+  opacity:0;transition:.25s;pointer-events:none;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:#64D2FF;font-weight:700;padding:4px 6px}
+</style>
+</head>
+<body>
+<div class="wrap" id="main">
+  <header class="top">
+    <div><div class="sub">Канбан по значимости</div><h1>Цели</h1></div>
+    <button class="icon-btn" data-act="menu" aria-label="Меню">•••</button>
+  </header>
+  <div class="board" id="board"></div>
+  <div class="hint">Удерживай карточку, чтобы перетащить. Нажми на название столбца, чтобы переименовать.</div>
+
+  <div class="section-title"><span>Все действия</span><button data-act="toggle-done" id="doneToggle"></button></div>
+  <div class="list" id="actions"></div>
+
+  <div id="achBox"></div>
+</div>
+
+<div class="screen hidden" id="gscreen"></div>
+<div id="sheetRoot"></div>
+<input type="file" id="importInput" accept="application/json,.json" class="hidden">
+<div class="toast" id="toast"><span id="toastText"></span><button id="toastBtn" class="hidden"></button></div>
+
+<script>
+'use strict';
+const KEY = 'celi-v1', UI_KEY = 'celi-ui';
+const COLORS = ['var(--c0)','var(--c1)','var(--c2)'];
+const DEFAULT_COLS = ['Низкая','Средняя','Высокая'];
+const MONTHS = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const pad = n => String(n).padStart(2,'0');
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+function fmtDate(k){ if(!k) return ''; const d = new Date(k.length===10 ? k+'T12:00' : k), y = new Date().getFullYear(); return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear()!==y ? ' '+d.getFullYear() : ''}`; }
+const filled = s => typeof s==='string' && s.trim().length > 0;
+
+/* ============ Данные ============ */
+function emptyState(){ return {version:1, cols: DEFAULT_COLS.slice(), goals: []}; }
+function normalize(s){
+  if(!s || !Array.isArray(s.goals)) throw new Error('bad');
+  const out = emptyState();
+  if(Array.isArray(s.cols)) out.cols = [0,1,2].map(i => typeof s.cols[i]==='string' && s.cols[i].trim() ? s.cols[i].slice(0,30) : DEFAULT_COLS[i]);
+  out.goals = s.goals.filter(g => g && typeof g.title==='string').map(g => ({
+    id: typeof g.id==='string' ? g.id : uid(), col: [0,1,2].includes(g.col) ? g.col : 1,
+    title: g.title.slice(0,200), why: typeof g.why==='string' ? g.why : '', deadline: /^\d{4}-\d{2}-\d{2}$/.test(g.deadline) ? g.deadline : '',
+    done: !!g.done, doneAt: g.doneAt || '', created: g.created || new Date().toISOString(),
+    actions: (Array.isArray(g.actions) ? g.actions : []).filter(a => a && typeof a.text==='string').map(a => ({id: a.id || uid(), text: a.text, done: !!a.done}))
+  }));
+  return out;
+}
+function load(){
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch(e){ return emptyState(); }
+  if(!raw) return emptyState();
+  try { return normalize(JSON.parse(raw)); }
+  catch(e){ try { localStorage.setItem(KEY+'-broken-'+Date.now(), raw); } catch(_){} return emptyState(); }
+}
+let state = load();
+let ui = (() => { try { return JSON.parse(localStorage.getItem(UI_KEY)) || {showDone:false, showAch:false}; } catch(e){ return {showDone:false, showAch:false}; } })();
+let saveTimer = null;
+function save(){ clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast('Не удалось сохранить'); } }
+function saveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(save, 300); }
+function saveUi(){ try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch(e){} }
+const goalById = id => state.goals.find(g => g.id===id);
+const colGoals = c => state.goals.filter(g => !g.done && g.col===c);
+const isLate = g => g.deadline && !g.done && g.deadline < todayKey();
+
+/* ============ Доска ============ */
+function cardHtml(g){
+  const n = g.actions.length, d = g.actions.filter(a => a.done).length;
+  const meta = [];
+  if(n) meta.push(`✓ ${d}/${n}`);
+  if(g.deadline) meta.push(`<span class="${isLate(g)?'late':''}">${isLate(g)?'⚠ ':''}до ${fmtDate(g.deadline)}</span>`);
+  return `<button class="gcard" data-act="open" data-id="${g.id}" style="--cc:${COLORS[g.col]}">
+    <div class="gt">${esc(g.title) || '<span class="muted">Без названия</span>'}</div>
+    ${meta.length ? `<div class="gm">${meta.join(' · ')}</div>` : ''}
+    ${n ? `<div class="mini"><i style="width:${Math.round(d/n*100)}%"></i></div>` : ''}
+  </button>`;
+}
+function renderBoard(){
+  document.getElementById('board').innerHTML = [0,1,2].map(c => {
+    const gs = colGoals(c);
+    return `<div class="col" data-col="${c}" style="--cc:${COLORS[c]}">
+      <button class="col-h" data-act="rename" data-col="${c}"><span class="dot"></span>
+        <span class="cn">${esc(state.cols[c])}</span><br><span class="cnt">${gs.length}</span></button>
+      <div class="cards" data-col="${c}">${gs.map(cardHtml).join('')}</div>
+      <button class="add-goal" data-act="add" data-col="${c}">+ Цель</button>
+    </div>`;
+  }).join('');
+}
+function renderActions(){
+  const rows = [];
+  for(const c of [2,1,0]) for(const g of colGoals(c)) for(const a of g.actions) if(ui.showDone || !a.done) rows.push({g, a});
+  const doneCnt = state.goals.filter(g => !g.done).reduce((s,g) => s + g.actions.filter(a => a.done).length, 0);
+  document.getElementById('doneToggle').textContent = doneCnt ? (ui.showDone ? 'Скрыть сделанные' : `Показать сделанные (${doneCnt})`) : '';
+  document.getElementById('actions').innerHTML = rows.length ? rows.map(({g,a}) => `<div class="arow ${a.done?'done':''}" style="--cc:${COLORS[g.col]}">
+      <button class="cb ${a.done?'on':''}" data-act="act-tog" data-g="${g.id}" data-a="${a.id}" aria-label="${a.done?'Снять отметку':'Отметить'}">${a.done?'✓':''}</button>
+      <div class="at">${esc(a.text)}<br><button class="tag" data-act="open" data-id="${g.id}">${esc(g.title) || 'Без названия'}</button></div></div>`).join('')
+    : `<div class="empty">${state.goals.some(g => !g.done) ? 'Все действия выполнены 🎉 Добавь следующие шаги внутри целей.' : 'Добавь цель в один из столбцов, а внутри неё — действия по её достижению.'}</div>`;
+}
+function renderAch(){
+  const ach = state.goals.filter(g => g.done).sort((a,b) => (b.doneAt||'') < (a.doneAt||'') ? -1 : 1);
+  document.getElementById('achBox').innerHTML = ach.length ? `<div class="section-title"><span>Достигнуто 🏆 ${ach.length}</span>
+      <button data-act="toggle-ach">${ui.showAch ? 'Свернуть' : 'Показать'}</button></div>
+    ${ui.showAch ? `<div class="list">${ach.map(g => `<button class="ach" data-act="open" data-id="${g.id}" style="--cc:${COLORS[g.col]}">
+      <span class="tag" style="margin:0;max-width:70px">${esc(state.cols[g.col])}</span><span class="t">${esc(g.title)}</span><span class="d">${fmtDate(g.doneAt)}</span></button>`).join('')}</div>` : ''}` : '';
+}
+function renderMain(){ renderBoard(); renderActions(); renderAch(); }
+
+/* ============ Экран цели ============ */
+let cur = null;
+function openGoal(id){
+  cur = goalById(id); if(!cur) return;
+  const el = document.getElementById('gscreen');
+  el.innerHTML = `<div class="wrap" style="max-width:600px;padding-left:16px;padding-right:16px">
+    <div class="bar-top"><button class="back" data-act="back"><span>‹</span> Цели</button>
+      <button class="icon-btn" data-act="gmenu" aria-label="Действия">•••</button></div>
+    <textarea class="title-in" rows="1" data-f="title" maxlength="200" placeholder="Какая цель?">${esc(cur.title)}</textarea>
+    <div class="card"><div class="lbl">Значимость</div><div class="colsel" id="colSel"></div>
+      <div class="lbl">Зачем мне эта цель · что значит «достигнута»</div>
+      <textarea class="ta" data-f="why" rows="2" placeholder="Почему это важно и как я пойму, что цель достигнута">${esc(cur.why)}</textarea>
+      <div class="lbl">Срок</div><input class="in" type="date" data-f="deadline" value="${esc(cur.deadline)}">
+      <div id="lateNote"></div></div>
+    <div class="lbl" style="margin:18px 6px 6px">Действия по достижению</div>
+    <div class="card"><div id="progBox"></div><div id="actsBox"></div>
+      <div class="act"><input class="in add-in" id="addAct" placeholder="+ Добавить действие" enterkeyhint="done" maxlength="300"></div></div>
+    <div id="doneBtn"></div>
+  </div>`;
+  renderColSel(); renderActs(); renderGoalMeta();
+  const addIn = document.getElementById('addAct');
+  addIn.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); addAction(addIn); } });
+  addIn.addEventListener('blur', () => addAction(addIn));
+  lockScroll(); el.classList.remove('hidden'); el.scrollTop = 0;
+  fitAll();
+}
+function renderColSel(){
+  document.getElementById('colSel').innerHTML = [0,1,2].map(c => `<button class="${cur.col===c?'on':''}" data-act="set-col" data-col="${c}" style="--cc:${COLORS[c]}"><i></i>${esc(state.cols[c])}</button>`).join('');
+  document.getElementById('gscreen').style.setProperty('--cc', COLORS[cur.col]);
+}
+function renderActs(){
+  document.getElementById('actsBox').innerHTML = cur.actions.map((a,i) => `<div class="act">
+      <button class="cb ${a.done?'on':''}" data-act="gact-tog" data-i="${i}">${a.done?'✓':''}</button>
+      <textarea class="in" rows="1" data-ai="${i}" maxlength="300">${esc(a.text)}</textarea>
+      <button class="x" data-act="gact-del" data-i="${i}" aria-label="Удалить">×</button></div>`).join('');
+  const n = cur.actions.length, d = cur.actions.filter(a => a.done).length;
+  document.getElementById('progBox').innerHTML = n ? `<div class="prog"><span>${d} из ${n}</span><span class="bar"><i style="width:${Math.round(d/n*100)}%"></i></span>${d===n ? '<span>🎉</span>' : ''}</div>` : '';
+  fitAll();
+}
+function renderGoalMeta(){
+  document.getElementById('lateNote').innerHTML = isLate(cur) ? `<div class="late-note">⚠ Срок прошёл ${fmtDate(cur.deadline)}. Пересмотри срок или план действий.</div>` : '';
+  const n = cur.actions.length, allDone = n && cur.actions.every(a => a.done);
+  document.getElementById('doneBtn').innerHTML = cur.done
+    ? `<div class="hint" style="margin-top:14px">🏆 Достигнута ${fmtDate(cur.doneAt)}</div><button class="btn" data-act="undone">↩︎ Вернуть в работу</button>`
+    : `<button class="btn gold" data-act="achieve">🏆 Цель достигнута${allDone ? '!' : ''}</button>`;
+}
+function addAction(inp){
+  const v = inp.value.trim(); if(!v || !cur) return;
+  cur.actions.push({id: uid(), text: v, done: false});
+  inp.value = ''; renderActs(); renderGoalMeta(); save();
+}
+function closeGoal(){
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if(cur && !filled(cur.title) && !filled(cur.why) && !cur.deadline && !cur.actions.length) state.goals = state.goals.filter(g => g.id!==cur.id);
+  save(); cur = null;
+  document.getElementById('gscreen').classList.add('hidden');
+  if(!document.querySelector('.backdrop')) unlockScroll();
+  renderMain();
+}
+function autosize(t){ if(!t.offsetParent) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+function fitAll(){ document.querySelectorAll('#gscreen textarea').forEach(autosize); }
+
+document.addEventListener('input', e => {
+  const t = e.target; if(!cur || !t.closest('#gscreen')) return;
+  if(t.matches('textarea')) autosize(t);
+  if(t.dataset.f) cur[t.dataset.f] = t.value;
+  else if(t.dataset.ai!==undefined) cur.actions[+t.dataset.ai].text = t.value;
+  else return;
+  saveSoon();
+});
+document.addEventListener('change', e => { if(cur && e.target.dataset.f==='deadline') renderGoalMeta(); });
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if(t.matches && t.matches('#gscreen textarea.in, #gscreen .title-in') && e.key==='Enter'){ e.preventDefault(); t.blur(); }
+});
+
+/* ============ Перетаскивание карточек ============ */
+let lp = null, dg = null, blockClickUntil = 0, lastTouch = 0;
+function pressStart(card, x, y){ clearTimeout(lp && lp.timer); lp = {card, x, y, timer: setTimeout(() => dragBegin(card, x, y), 380)}; }
+function lpCancel(){ if(lp){ clearTimeout(lp.timer); lp = null; } }
+function dragBegin(card, x, y){
+  lp = null; if(!card.isConnected) return;
+  const r = card.getBoundingClientRect();
+  const ghost = card.cloneNode(true);
+  ghost.classList.add('ghost');
+  ghost.style.left = r.left + 'px'; ghost.style.top = r.top + 'px'; ghost.style.width = r.width + 'px';
+  document.body.appendChild(ghost);
+  const ph = document.createElement('div');
+  ph.className = 'ph'; ph.style.height = r.height + 'px';
+  card.after(ph); card.classList.add('dragged');
+  dg = {card, ghost, ph, id: card.dataset.id, x, y, offX: x - r.left, offY: y - r.top};
+  if(navigator.vibrate) navigator.vibrate(15);
+  (function loop(){
+    if(!dg) return;
+    if(dg.y < 90) window.scrollBy(0, -Math.ceil((90 - dg.y)/6));
+    else if(dg.y > innerHeight - 110) window.scrollBy(0, Math.ceil((dg.y - (innerHeight - 110))/6));
+    dragMove();
+    requestAnimationFrame(loop);
+  })();
+}
+function dragMove(){
+  if(!dg) return;
+  dg.ghost.style.left = (dg.x - dg.offX) + 'px'; dg.ghost.style.top = (dg.y - dg.offY) + 'px';
+  // столбец выбираем по горизонтали — даже если палец выше или ниже столбца
+  const cols = [...document.querySelectorAll('#board .col')];
+  let col = cols.find(c => { const r = c.getBoundingClientRect(); return dg.x >= r.left && dg.x <= r.right; });
+  if(!col) col = dg.x < cols[0].getBoundingClientRect().left ? cols[0] : cols[2];
+  cols.forEach(c => c.classList.toggle('drop', c===col));
+  const box = col.querySelector('.cards');
+  dg.ph.style.setProperty('--cc', col.style.getPropertyValue('--cc'));
+  const cards = [...box.querySelectorAll('.gcard:not(.dragged)')];
+  let before = null;
+  for(const c of cards){ const r = c.getBoundingClientRect(); if(dg.y < r.top + r.height/2){ before = c; break; } }
+  if(before){ if(dg.ph.nextSibling!==before) box.insertBefore(dg.ph, before); }
+  else if(box.lastElementChild!==dg.ph) box.appendChild(dg.ph);
+}
+function dragEnd(){
+  const d = dg; dg = null;
+  blockClickUntil = Date.now() + 450;
+  d.ghost.remove();
+  document.querySelectorAll('#board .col.drop').forEach(c => c.classList.remove('drop'));
+  const box = d.ph.parentNode;
+  const toCol = +box.dataset.col;
+  const idx = [...box.children].filter(c => c===d.ph || (c.classList.contains('gcard') && !c.classList.contains('dragged'))).indexOf(d.ph);
+  const g = goalById(d.id);
+  const from = g.col;
+  // пересобираем порядок: цели целевого столбца в новом порядке, остальные как были
+  const list = colGoals(toCol).filter(x => x.id!==g.id);
+  list.splice(idx, 0, g);
+  g.col = toCol;
+  const others = state.goals.filter(x => !list.includes(x));
+  state.goals = [...others, ...list];
+  save(); renderMain();
+  if(from!==toCol) toast(`Перенесено: ${state.cols[toCol]}`);
+}
+document.addEventListener('touchstart', e => {
+  lastTouch = Date.now();
+  const card = e.target.closest('#board .gcard'); if(!card) return;
+  const t = e.touches[0]; pressStart(card, t.clientX, t.clientY);
+}, {passive:true});
+document.addEventListener('touchmove', e => {
+  const t = e.touches[0];
+  if(dg){ if(e.cancelable) e.preventDefault(); dg.x = t.clientX; dg.y = t.clientY; dragMove(); return; }
+  if(lp && (Math.abs(t.clientX-lp.x) > 8 || Math.abs(t.clientY-lp.y) > 8)) lpCancel();
+  if(document.querySelector('.backdrop')){
+    const sh = e.target.closest && e.target.closest('.sheet');
+    if(!(sh && sh.scrollHeight > sh.clientHeight + 1) && e.cancelable) e.preventDefault();
+  }
+}, {passive:false});
+document.addEventListener('touchend', () => { lpCancel(); if(dg) dragEnd(); });
+document.addEventListener('touchcancel', () => { lpCancel(); if(dg) dragEnd(); });
+const fromTouch = () => Date.now() - lastTouch < 1000;
+document.addEventListener('mousedown', e => {
+  if(fromTouch() || e.button!==0) return;
+  const card = e.target.closest('#board .gcard'); if(!card) return;
+  pressStart(card, e.clientX, e.clientY);
+});
+document.addEventListener('mousemove', e => {
+  if(fromTouch()) return;
+  if(dg){ dg.x = e.clientX; dg.y = e.clientY; dragMove(); return; }
+  if(lp && (Math.abs(e.clientX-lp.x) > 8 || Math.abs(e.clientY-lp.y) > 8)) lpCancel();
+});
+document.addEventListener('mouseup', () => { if(fromTouch()) return; lpCancel(); if(dg) dragEnd(); });
+document.addEventListener('contextmenu', e => { if(e.target.closest('.gcard')) e.preventDefault(); });
+
+/* ============ Панели и прокрутка ============ */
+let lockY = null;
+function lockScroll(){ if(lockY!==null) return; lockY = scrollY; const b = document.body.style; b.position='fixed'; b.top=`-${lockY}px`; b.left='0'; b.right='0'; b.width='100%'; }
+function unlockScroll(){ if(lockY===null) return; const y = lockY; lockY = null; const b = document.body.style; b.position=''; b.top=''; b.left=''; b.right=''; b.width=''; scrollTo(0,y); setTimeout(() => scrollTo(0,y), 60); }
+const screenOpen = () => !document.getElementById('gscreen').classList.contains('hidden');
+function openSheet(html){ lockScroll(); document.getElementById('sheetRoot').innerHTML = `<div class="backdrop" data-act="sheet-bg"><div class="sheet"><div class="grab"></div>${html}</div></div>`; }
+function closeSheet(){ document.getElementById('sheetRoot').innerHTML = ''; if(!screenOpen()) unlockScroll(); }
+
+function menuSheet(){
+  openSheet(`<h2>Цели</h2>
+    <p>Столбцы — значимость цели: слева менее значимые, справа самые важные. Нажми на название столбца, чтобы переименовать. Удерживай карточку, чтобы перетащить её выше, ниже или в другой столбец.</p>
+    <p>Внизу — все действия по целям, сначала самые значимые. Отмечай сделанное прямо там.</p>
+    <button class="btn primary" data-act="export">💾 Сохранить копию</button>
+    <button class="btn" data-act="import">📂 Загрузить из файла</button>
+    <button class="btn" data-act="sheet-close">Закрыть</button>
+    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 1</p>`);
+}
+async function exportData(){
+  save();
+  const json = JSON.stringify(state, null, 2), name = `celi-${todayKey()}.json`;
+  let file = null; try { file = new File([json], name, {type:'application/json'}); } catch(e){}
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file], title:'Цели — резервная копия'}); return; } catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  const url = URL.createObjectURL(new Blob([json], {type:'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000); toast('Копия сохранена');
+}
+document.getElementById('importInput').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if(!f) return;
+  let data; try { data = normalize(JSON.parse(await f.text())); } catch(err){ toast('Это не файл резервной копии'); return; }
+  let added = 0;
+  for(const g of data.goals) if(!goalById(g.id)){ state.goals.push(g); added++; }
+  save(); closeSheet(); renderMain(); toast(added ? `Загружено целей: ${added}` : 'Всё это уже есть');
+});
+
+/* ============ Нажатия ============ */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if(!t) return;
+  if(Date.now() < blockClickUntil && t.closest('#board')) return;
+  switch(t.dataset.act){
+    case 'add': {
+      const g = {id: uid(), col: +t.dataset.col, title:'', why:'', deadline:'', done:false, doneAt:'', created:new Date().toISOString(), actions:[]};
+      state.goals.push(g); openGoal(g.id); break;
+    }
+    case 'open': openGoal(t.dataset.id); break;
+    case 'rename': {
+      const c = +t.dataset.col;
+      const v = prompt('Название столбца', state.cols[c]);
+      if(v && v.trim()){ state.cols[c] = v.trim().slice(0,30); save(); renderMain(); }
+      break;
+    }
+    case 'act-tog': {
+      const g = goalById(t.dataset.g), a = g && g.actions.find(x => x.id===t.dataset.a); if(!a) break;
+      a.done = !a.done; save(); renderMain();
+      if(a.done && g.actions.every(x => x.done)) toast(`Все действия по «${g.title.slice(0,24)}» выполнены! 🏆`, 'Цель достигнута', () => { g.done = true; g.doneAt = new Date().toISOString(); save(); renderMain(); });
+      break;
+    }
+    case 'toggle-done': ui.showDone = !ui.showDone; saveUi(); renderActions(); break;
+    case 'toggle-ach': ui.showAch = !ui.showAch; saveUi(); renderAch(); break;
+    case 'back': closeGoal(); break;
+    case 'set-col': cur.col = +t.dataset.col; renderColSel(); save(); break;
+    case 'gact-tog': cur.actions[+t.dataset.i].done = !cur.actions[+t.dataset.i].done; renderActs(); renderGoalMeta(); save(); break;
+    case 'gact-del': {
+      const [rem] = cur.actions.splice(+t.dataset.i, 1); const g = cur, at = +t.dataset.i;
+      renderActs(); renderGoalMeta(); save();
+      toast('Действие удалено', 'Отменить', () => { g.actions.splice(at, 0, rem); save(); if(cur===g){ renderActs(); renderGoalMeta(); } });
+      break;
+    }
+    case 'achieve': cur.done = true; cur.doneAt = new Date().toISOString(); save(); toast('🏆 Цель достигнута!'); closeGoal(); break;
+    case 'undone': cur.done = false; cur.doneAt = ''; save(); renderGoalMeta(); break;
+    case 'gmenu': openSheet(`<h2>Действия</h2><button class="btn red" data-act="del">🗑 Удалить цель</button><button class="btn" data-act="sheet-close">Отмена</button>`); break;
+    case 'del': {
+      closeSheet();
+      if(confirm(`Удалить цель «${cur.title || 'Без названия'}» со всеми действиями? Отменить это нельзя.`)){
+        state.goals = state.goals.filter(g => g.id!==cur.id); save(); cur = null;
+        document.getElementById('gscreen').classList.add('hidden'); unlockScroll(); renderMain(); toast('Цель удалена');
+      }
+      break;
+    }
+    case 'menu': menuSheet(); break;
+    case 'export': exportData(); break;
+    case 'import': document.getElementById('importInput').click(); break;
+    case 'sheet-bg': if(e.target===t) closeSheet(); break;
+    case 'sheet-close': closeSheet(); break;
+  }
+});
+
+/* ============ Прочее ============ */
+let toastTimer = null;
+function toast(text, btnText, onBtn){
+  const el = document.getElementById('toast'), b = document.getElementById('toastBtn');
+  document.getElementById('toastText').textContent = text;
+  if(btnText){ b.textContent = btnText; b.classList.remove('hidden'); b.onclick = () => { el.classList.remove('show'); onBtn(); }; }
+  else { b.classList.add('hidden'); b.onclick = null; }
+  el.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), btnText ? 4500 : 1800);
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState!=='visible') save(); });
+window.addEventListener('pagehide', save);
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+  window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js', {scope:'../'}).catch(()=>{}));
+}
+renderMain();
+</script>
+<script src="../tabbar.js" data-toast="bottom"></script>
+</body>
+</html>

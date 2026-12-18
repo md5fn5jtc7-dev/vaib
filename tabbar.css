@@ -1,0 +1,75 @@
+/* Навигация «Вайба» */
+.vb-tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:space-around;
+  padding:6px 4px calc(env(safe-area-inset-bottom) + 4px);
+  background:rgba(249,249,251,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border-top:0.5px solid rgba(0,0,0,.16);
+}
+.vb-tabbar .brand,.vb-tabbar .k{display:none}
+.vb-tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;text-decoration:none;
+  color:#8E8E93;font:600 10px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+  -webkit-tap-highlight-color:transparent;padding:2px 0}
+.vb-tabbar .i{font-size:21px;line-height:26px;filter:grayscale(1);opacity:.55}
+.vb-tabbar .t{white-space:nowrap;letter-spacing:-.1px}
+.vb-tabbar a.on{color:#0A84FF}
+.vb-tabbar a.on .i{filter:none;opacity:1}
+@media (prefers-color-scheme: dark){
+  .vb-tabbar{background:rgba(22,22,24,.88);border-top-color:rgba(255,255,255,.14)}
+}
+/* место под панелью, чтобы она не закрывала низ страницы */
+html.vb-has-tabbar body{padding-bottom:calc(env(safe-area-inset-bottom) + 62px)}
+/* всплывающие сообщения внизу — над панелью */
+html.vb-toast-up .toast{bottom:calc(env(safe-area-inset-bottom) + 78px) !important}
+
+/* ================= Компьютер и большой экран ================= */
+@media (min-width: 900px){
+  html.vb-has-tabbar body{padding-bottom:0;padding-left:232px}
+  .vb-tabbar{top:0;right:auto;width:232px;flex-direction:column;justify-content:flex-start;gap:2px;
+    padding:calc(env(safe-area-inset-top) + 20px) 12px 20px;border-top:0;border-right:0.5px solid rgba(0,0,0,.12)}
+  .vb-tabbar .brand{display:block;font:800 24px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+    letter-spacing:-.02em;color:#1C1C1E;padding:4px 12px 18px}
+  .vb-tabbar a{flex:none;flex-direction:row;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;
+    font-size:15px;color:#1C1C1E}
+  .vb-tabbar a:hover{background:rgba(0,0,0,.05)}
+  .vb-tabbar a.on{background:rgba(10,132,255,.13);color:#0A84FF}
+  .vb-tabbar .i{font-size:19px;line-height:22px;filter:none;opacity:1}
+  .vb-tabbar .k{display:block;margin-left:auto;font-size:12px;font-weight:500;color:#8E8E93}
+  @media (prefers-color-scheme: dark){
+    .vb-tabbar{border-right-color:rgba(255,255,255,.12)}
+    .vb-tabbar .brand,.vb-tabbar a{color:#F2F2F7}
+    .vb-tabbar a:hover{background:rgba(255,255,255,.07)}
+    .vb-tabbar a.on{background:rgba(10,132,255,.25);color:#64B5FF}
+  }
+  /* полноэкранные экраны разделов открываются справа от меню */
+  html.vb-has-tabbar .screen{left:232px}
+  html.vb-toast-up .toast{bottom:28px !important}
+
+  /* Сегодня — плитки сеткой */
+  html.vb-page-today .wrap{max-width:1100px}
+  html.vb-page-today #tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+  html.vb-page-today .tile{margin:0}
+
+  /* Неделя — дни карточками в несколько колонок */
+  html.vb-page-nedelya .wrap{max-width:1400px}
+  html.vb-page-nedelya #days{columns:300px 4;column-gap:12px}
+  html.vb-page-nedelya #days .day{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 12px;display:inline-block;width:100%;vertical-align:top}
+
+  /* Цели — широкая доска */
+  html.vb-page-celi .wrap{max-width:1200px}
+  html.vb-page-celi .board{gap:14px}
+  html.vb-page-celi .col{padding:10px;min-height:320px}
+  html.vb-page-celi .gcard{padding:10px}
+  html.vb-page-celi .gcard .gt{font-size:15px;-webkit-line-clamp:6}
+  html.vb-page-celi .gcard .gm{font-size:12px}
+  html.vb-page-celi .col-h .cn{font-size:15px}
+
+  /* Ниши — в две колонки */
+  html.vb-page-nishi #main{max-width:1000px}
+  html.vb-page-nishi #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  html.vb-page-nishi #list .niche{margin:0}
+  html.vb-page-nishi #list .empty{grid-column:1/-1}
+
+  /* Привычки и решения — просто шире */
+  html.vb-page-habits #main{max-width:760px}
+  html.vb-page-resheniya #main{max-width:820px}
+}

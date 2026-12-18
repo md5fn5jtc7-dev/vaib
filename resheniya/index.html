@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Решения</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Вайб">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-180.png">
+<link rel="stylesheet" href="../tabbar.css">
+<style>
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --text:#1C1C1E; --muted:#8E8E93; --line:#E5E5EA;
+  --accent:#5E5CE6; --danger:#FF3B30; --warn:#FF9500; --ok:#34C759; --field:#F2F2F7; --sheet:#FFFFFF;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#000; --card:#1C1C1E; --text:#F2F2F7; --line:#2C2C2E; --field:#2C2C2E; --sheet:#1C1C1E; --shadow:none; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+[data-act]{cursor:pointer}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.wrap{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+
+/* ---------- главный экран ---------- */
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0 14px}
+.top .sub{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.top h1{margin:2px 0 0;font-size:34px;font-weight:800;letter-spacing:-.02em}
+.icon-btn{width:40px;height:40px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-size:19px;color:var(--accent);font-weight:700;flex:none}
+.add-btn{display:block;width:100%;padding:16px;border-radius:16px;background:var(--accent);color:#fff;font-weight:700;font-size:17px;text-align:center;margin:4px 0 6px}
+.group{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;margin:20px 4px 8px;letter-spacing:.02em}
+.dec{display:block;width:100%;background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.dec:active{transform:scale(.985)}
+.dec .t{font-size:18px;font-weight:700;word-break:break-word}
+.dec .m{font-size:13px;color:var(--muted);margin-top:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;color:#fff;vertical-align:2px;margin-right:6px}
+.b-draft{background:#8E8E93}.b-decided{background:var(--accent)}.b-review{background:var(--warn)}.b-closed{background:var(--ok)}
+.empty{text-align:center;color:var(--muted);padding:26px 12px 6px}
+.empty .big{font-size:48px}
+.link-btn{display:block;width:100%;padding:14px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);color:var(--accent);font-weight:600;text-align:center;margin-top:10px}
+
+/* ---------- экран решения ---------- */
+.screen{position:fixed;inset:0;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:10;animation:slide .25s ease}
+@keyframes slide{from{transform:translateX(100%)}to{transform:none}}
+.bar-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.back{color:var(--accent);font-size:17px;font-weight:500;padding:8px 0;display:flex;align-items:center;gap:2px}
+.back span{font-size:28px;line-height:0;margin-top:-2px}
+.jump{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:6px -16px 4px;padding:8px 16px;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.jump::-webkit-scrollbar{display:none}
+.jump button{flex:none;padding:6px 11px;border-radius:14px;background:var(--card);font-size:13px;font-weight:600;color:var(--accent);box-shadow:var(--shadow)}
+.title-in{width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:26px;font-weight:800;outline:none;padding:4px 0}
+.title-in::placeholder{color:var(--muted)}
+.sec{scroll-margin-top:60px}
+.h{display:flex;align-items:baseline;gap:8px;margin:26px 4px 4px}
+.h .n{width:24px;height:24px;border-radius:12px;background:var(--accent);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;flex:none;align-self:center}
+.h .tt{font-size:20px;font-weight:800}
+.q{font-size:14px;color:var(--muted);margin:0 4px 8px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:10px}
+.lbl{font-size:13px;font-weight:700;color:var(--muted);margin:10px 2px 4px;text-transform:uppercase;letter-spacing:.02em}
+.lbl:first-child{margin-top:0}
+textarea.ta,input.in,textarea.in{display:block;width:100%;border:0;border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;outline:none;resize:none}
+textarea.ta{min-height:64px;overflow:hidden}
+textarea.in{min-height:42px;overflow:hidden;display:block}
+.hint{font-size:13px;color:var(--muted);margin:6px 2px 0}
+.warn{background:color-mix(in srgb,var(--warn) 14%,var(--card));border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+.bad{background:color-mix(in srgb,var(--danger) 13%,var(--card));border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+
+/* списки */
+.li{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.li .in{flex:1}
+.x{width:32px;height:32px;border-radius:16px;color:var(--muted);font-size:20px;display:grid;place-items:center;flex:none}
+.add-in{background:transparent!important;border:1.5px dashed var(--line)!important}
+.pair{background:var(--field);border-radius:12px;padding:8px;margin-bottom:8px}
+.pair .row{display:flex;gap:6px;align-items:center}
+.pair .in{background:var(--card)}
+.pair .lab{font-size:12px;font-weight:700;margin:4px 4px 3px}
+.sub-list{margin:6px 0 2px 18px;border-left:2px solid var(--line);padding-left:10px}
+.add-row{display:block;width:100%;padding:10px;border-radius:10px;border:1.5px dashed var(--line);color:var(--accent);font-weight:600;font-size:15px;text-align:center}
+
+/* чипы */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:8px 12px;border-radius:12px;background:var(--field);font-size:14px;font-weight:600;color:var(--text)}
+.chip.on{background:var(--accent);color:#fff}
+.chip.on.red{background:var(--danger)}.chip.on.green{background:var(--ok)}.chip.on.orange{background:var(--warn)}
+
+/* матрица */
+.crit-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.crit-row .in{flex:1}
+.crit-row .w{width:64px;text-align:center;flex:none}
+.wsum{font-size:13px;margin:4px 2px 0}
+.alt-card{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:10px}
+.alt-card .head{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.alt-card .an{font-weight:800;font-size:17px;flex:1;word-break:break-word}
+.alt-card .at{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.alt-card .at small{font-size:13px;color:var(--muted);font-weight:600}
+.sl{margin-top:6px}
+.sl .top2{display:flex;justify-content:space-between;font-size:14px}
+.sl .top2 b{font-variant-numeric:tabular-nums}
+.ctrl{display:flex;align-items:center;gap:8px}
+.step{width:34px;height:34px;border-radius:17px;background:var(--field);font-size:20px;font-weight:700;color:var(--accent);display:grid;place-items:center;flex:none}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:34px;background:transparent;margin:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--p,50%),var(--field) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.35);margin-top:-10.5px}
+input[type=range]::-moz-range-track{height:7px;border-radius:4px;background:var(--field)}
+input[type=range]::-moz-range-progress{height:7px;border-radius:4px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.cmp{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px}
+.cmp .nm{width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp .bar{flex:1;height:10px;border-radius:5px;background:var(--field);overflow:hidden}
+.cmp .bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.cmp.lead .bar i{background:var(--ok)}
+.cmp .v{width:42px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* шаги и итог */
+.stp{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.stp .in{flex:1}
+.cb{width:28px;height:28px;border-radius:14px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:none}
+.cb.on{background:var(--ok);border-color:var(--ok)}
+.stars{display:flex;gap:6px}
+.stars button{width:40px;height:40px;border-radius:12px;background:var(--field);font-weight:800}
+.stars button.on{background:var(--accent);color:#fff}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;font-weight:700;font-size:17px;text-align:center;margin-top:10px;background:var(--card);box-shadow:var(--shadow)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.green{background:var(--ok);color:#fff}
+.btn.red{color:var(--danger)}
+
+/* проверка */
+.chk{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.chk:last-child{border-bottom:0}
+.chk .ic{flex:none;width:22px;text-align:center}
+.chk small{display:block;color:var(--muted);font-size:13px}
+.score-line{font-size:15px;font-weight:700;margin-bottom:6px}
+
+/* панели */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--sheet);width:100%;max-width:600px;max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;
+  padding:8px 18px calc(env(safe-area-inset-bottom) + 18px);animation:up .25s ease}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h2{font-size:20px;margin:4px 0 12px}
+.sheet p,.sheet li{color:var(--muted);font-size:15px}
+.sheet li b{color:var(--text)}
+.sheet .btn{background:var(--field);box-shadow:none}
+.sheet .btn.primary{background:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,20px);
+  background:rgba(30,30,30,.94);color:#fff;padding:10px 18px;border-radius:22px;font-size:15px;z-index:100;
+  opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="main">
+  <header class="top">
+    <div><div class="sub">Дневник решений</div><h1>Решения</h1></div>
+    <button class="icon-btn" data-act="menu" aria-label="Меню">•••</button>
+  </header>
+  <button class="add-btn" data-act="new">+ Новое решение</button>
+  <div id="list"></div>
+</div>
+
+<div class="screen hidden" id="dscreen"></div>
+<div id="sheetRoot"></div>
+<input type="file" id="importInput" accept="application/json,.json" class="hidden">
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ============ Методика ============ */
+const TYPES = [
+  ['Обратимое','Быстро проверить на практике'],
+  ['Труднообратимое','Тщательно проанализировать'],
+  ['Практически необратимое','Максимально ограничить риск'],
+  ['Повторяющееся','Создать алгоритм'],
+  ['Стратегическое','Анализ долгосрочных последствий']
+];
+const SCALES = [
+  ['Повседневное','Интуиция и готовые алгоритмы'],
+  ['Тактическое','Сравнение альтернатив'],
+  ['Финансовое','Расчёты и сценарный анализ'],
+  ['Стратегическое','Матрица решений и совет директоров'],
+  ['Критическое','Инверсия, независимое мнение, анализ рисков']
+];
+const RULES = [
+  'Не принимай важных решений на пике эмоционального напряжения.',
+  'Отделяй факты от предположений.',
+  'Не ограничивай себя двумя альтернативами.',
+  'Не рискуй тем, что не можешь позволить себе потерять.',
+  'Не путай уверенность с компетентностью.',
+  'Ищи аргументы против собственного решения.',
+  'Устанавливай срок принятия решения, чтобы анализ не превращался в бездействие.',
+  'Меняй решение, когда меняются существенные факты.'
+];
+const BUILTIN_TEMPLATES = [
+  {id:'t-career', name:'Карьера: найм или своё дело', crit:[['Финансовая безопасность',30],['Свобода времени',20],['Потенциал дохода',20],['Профессиональное развитие',15],['Удовлетворённость жизнью',15]]},
+  {id:'t-biz', name:'Бизнес-идея', crit:[['Спрос',25],['Потенциальная прибыль',20],['Низкий риск потери капитала',20],['Твои компетенции',10],['Возможность масштабирования',15],['Независимость от владельца',10]]},
+  {id:'t-buy', name:'Крупная покупка', crit:[['Польза для меня',30],['Цена и бюджет',25],['Надёжность',20],['Стоимость владения',15],['Удовольствие',10]]}
+];
+const SECTIONS = [
+  ['s-state','Состояние'],['s-type','Тип'],['s-goal','Суть'],['s-info','Факты'],['s-alts','Варианты'],
+  ['s-matrix','Матрица'],['s-inv','Инверсия'],['s-scen','Сценарии'],['s-loss','Потери'],['s-opp','Упущенное'],
+  ['s-second','2-й порядок'],['s-against','Против'],['s-decide','Решение'],['s-steps','Действия'],['s-fb','Итог'],['s-check','Проверка']
+];
+
+/* ============ Утилиты ============ */
+const KEY = 'resheniya-v1';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const MONTHS = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+function fmtDate(v){
+  if(!v) return '';
+  const d = new Date(v.length===10 ? v+'T12:00' : v), y = new Date().getFullYear();
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear()!==y ? ' '+d.getFullYear() : ''}`;
+}
+const clamp = v => Math.max(0, Math.min(10, Math.round(+v || 0)));
+
+/* ============ Данные ============ */
+function blankDecision(){
+  return {id: uid(), title:'', created: new Date().toISOString(), status:'draft', decidedAt:'', closedAt:'',
+    emotion: null, type:'', scale:'', problem:'', goal:'',
+    facts:[], assumptions:[], unknowns:[],
+    alts:[], crit:[], scores:{},
+    inversion:[], scen:{opt:'', real:'', pess:'', survive:''},
+    loss:'', lossCritical:'', oppCost:'', second:[], against:[],
+    chosen:'', why:'', expect:'', deadline:'', review:'',
+    steps:[], fb:{result:'', outcome:0, quality:0, lesson:''}};
+}
+function normDecision(d){
+  const b = blankDecision();
+  if(!d || typeof d!=='object') return null;
+  const o = Object.assign(b, d);
+  const arr = v => Array.isArray(v) ? v : [];
+  const strs = v => arr(v).filter(x => typeof x==='string');
+  o.facts = strs(o.facts); o.assumptions = strs(o.assumptions); o.unknowns = strs(o.unknowns); o.against = strs(o.against);
+  o.alts = arr(o.alts).filter(a => a && a.id).map(a => ({id:a.id, name:String(a.name||'')}));
+  o.crit = arr(o.crit).filter(c => c && c.id).map(c => ({id:c.id, name:String(c.name||''), w: Math.max(0, +c.w || 0)}));
+  o.scores = (o.scores && typeof o.scores==='object') ? o.scores : {};
+  o.inversion = arr(o.inversion).map(x => ({fail:String(x.fail||''), guard:String(x.guard||'')}));
+  o.second = arr(o.second).map(x => ({text:String(x.text||''), next: strs(x.next)}));
+  o.steps = arr(o.steps).map(x => ({text:String(x.text||''), done:!!x.done}));
+  o.scen = Object.assign({opt:'', real:'', pess:'', survive:''}, o.scen||{});
+  o.fb = Object.assign({result:'', outcome:0, quality:0, lesson:''}, o.fb||{});
+  return o;
+}
+function normalize(s){
+  if(!s || !Array.isArray(s.decisions)) throw new Error('bad');
+  return {version:1, decisions: s.decisions.map(normDecision).filter(Boolean),
+    templates: Array.isArray(s.templates) ? s.templates.filter(t => t && t.id && Array.isArray(t.crit)) : []};
+}
+function load(){
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch(e){ return {version:1, decisions:[], templates:[]}; }
+  if(!raw) return {version:1, decisions:[], templates:[]};
+  try { return normalize(JSON.parse(raw)); }
+  catch(e){ try { localStorage.setItem(KEY+'-broken-'+Date.now(), raw); } catch(_){} return {version:1, decisions:[], templates:[]}; }
+}
+let state = load();
+let saveTimer = null;
+function save(){ clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast('Не удалось сохранить'); } }
+function saveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(save, 300); }
+const decById = id => state.decisions.find(d => d.id===id);
+
+/* ============ Расчёты ============ */
+const score = (d, altId, critId) => { const s = d.scores[altId] && d.scores[altId][critId]; return s===undefined ? 5 : s; };
+const wsum = d => d.crit.reduce((s,c) => s + c.w, 0);
+function altTotal(d, altId){
+  const W = wsum(d); if(!W) return 0;
+  return d.crit.reduce((s,c) => s + c.w * score(d, altId, c.id), 0) / W * 10;
+}
+function leader(d){
+  if(!d.alts.length || !d.crit.length) return null;
+  return d.alts.reduce((b,a) => altTotal(d,a.id) > altTotal(d,b.id) ? a : b, d.alts[0]);
+}
+function statusOf(d){
+  if(d.status==='closed') return ['closed','Закрыто'];
+  if(d.status==='decided'){
+    if(d.review && d.review <= todayKey()) return ['review','Пора пересмотреть'];
+    return ['decided','Решено'];
+  }
+  return ['draft','Думаю'];
+}
+const filled = s => typeof s==='string' && s.trim().length > 0;
+const nonEmpty = a => a.filter(filled);
+
+/* ============ Проверка по правилам ============ */
+function checks(d){
+  const out = [];   // [state ok|warn|bad, text, hint]
+  const alts = d.alts.filter(a => filled(a.name));
+  out.push(d.emotion===null ? ['warn','Отметь своё эмоциональное состояние','Правило: не решать на пике эмоций.']
+    : d.emotion >= 7 ? ['bad',`Эмоциональное напряжение ${d.emotion}/10 — отложи важное решение`,'Вернись к нему, когда успокоишься.']
+    : ['ok',`Состояние спокойное (${d.emotion}/10)`]);
+  out.push(d.type ? ['ok',`Тип: ${d.type.toLowerCase()} — ${TYPES.find(t=>t[0]===d.type)?.[1].toLowerCase()}`] : ['warn','Определи тип решения','От него зависит глубина анализа.']);
+  out.push(filled(d.problem) && filled(d.goal) ? ['ok','Проблема и цель сформулированы'] : ['warn','Сформулируй проблему и цель','Что решаю и какого результата хочу?']);
+  const nf = nonEmpty(d.facts).length, na = nonEmpty(d.assumptions).length;
+  out.push(nf && na ? ['ok',`Факты (${nf}) отделены от предположений (${na})`] : ['warn','Отдели факты от предположений', !nf ? 'Нет ни одного факта.' : 'Нет предположений — точно всё известно наверняка?']);
+  out.push(alts.length >= 3 ? ['ok',`Рассмотрено ${alts.length} альтернатив`] : ['warn',`Альтернатив: ${alts.length}. Не ограничивай себя двумя`,'Добавь хотя бы третий вариант — например, промежуточный.']);
+  const W = wsum(d);
+  out.push(d.crit.length && alts.length ? (W===100 ? ['ok','Матрица заполнена, сумма весов 100'] : ['warn',`Сумма весов ${W}, а не 100`,'Итог пересчитан пропорционально, но лучше выровнять веса.'])
+    : ['warn','Заполни матрицу взвешенных решений','Нужны альтернативы и критерии.']);
+  out.push(d.inversion.some(x => filled(x.fail)) ? (d.inversion.some(x => filled(x.fail) && !filled(x.guard)) ? ['warn','Инверсия: не у всех причин провала есть защита'] : ['ok','Инверсия: причины провала и защита определены'])
+    : ['warn','Сделай инверсию','Что гарантированно приведёт к провалу?']);
+  out.push(d.scen.survive==='no' ? ['bad','Пессимистичный сценарий не пережить','Не рискуй тем, что не можешь позволить себе потерять. Ограничь риск или выбери другой вариант.']
+    : d.scen.survive==='unsure' ? ['warn','Не уверен, что переживёшь пессимистичный сценарий','Посчитай худший случай в цифрах.']
+    : d.scen.survive==='yes' && filled(d.scen.pess) ? ['ok','Пессимистичный сценарий переживаемый']
+    : ['warn','Опиши три сценария и ответь: переживу ли худший?']);
+  out.push(filled(d.loss) ? (d.lossCritical==='Критично' ? ['bad','Возможная потеря критична','Это сигнал максимально ограничить риск.'] : ['ok','Понятно, что можно потерять']) : ['warn','Что я могу потерять?','Оцени размер и критичность потери.']);
+  out.push(filled(d.oppCost) ? ['ok','Альтернативная стоимость оценена'] : ['warn','Оцени альтернативную стоимость','От чего отказываешься, выбирая вариант?']);
+  out.push(d.second.some(x => filled(x.text) && nonEmpty(x.next).length) ? ['ok','Последствия второго порядка продуманы'] : ['warn','Мышление второго порядка','У последствий есть свои последствия — допиши их.']);
+  out.push(nonEmpty(d.against).length ? ['ok',`Аргументов против: ${nonEmpty(d.against).length}`] : ['warn','Найди аргументы против своего решения','Особенно если ты в нём очень уверен.']);
+  const lead = leader(d);
+  if(d.chosen){
+    const ch = d.alts.find(a => a.id===d.chosen);
+    out.push(lead && lead.id!==d.chosen ? ['warn',`Выбран не лидер матрицы (${esc(lead.name)})`, filled(d.why) ? 'Причина записана — хорошо.' : 'Объясни в «Почему», что не учла матрица.']
+      : ['ok',`Выбрано: ${esc(ch ? ch.name : '')}`]);
+  } else out.push(['warn','Решение ещё не выбрано']);
+  out.push(d.deadline ? (d.status==='draft' && d.deadline < todayKey() ? ['bad','Срок принятия решения прошёл','Анализ превращается в бездействие — решай.'] : ['ok',`Срок решения: ${fmtDate(d.deadline)}`]) : ['warn','Установи срок принятия решения','Чтобы анализ не превратился в бездействие.']);
+  out.push(d.review ? ['ok',`Пересмотр: ${fmtDate(d.review)}`] : ['warn','Назначь дату пересмотра','Когда оценишь результат и качество мышления?']);
+  return out;
+}
+
+/* ============ Главный экран ============ */
+function renderMain(){
+  const list = document.getElementById('list');
+  if(!state.decisions.length){
+    list.innerHTML = `<div class="empty"><div class="big">🧭</div>
+      <p>Здесь будет дневник твоих решений.<br>Записывай решение до того, как узнаешь результат.</p></div>
+      <button class="link-btn" data-act="example">Открыть пример из методики: уход из найма</button>`;
+    return;
+  }
+  const order = {review:0, draft:1, decided:2, closed:3};
+  const titles = {review:'Пора пересмотреть', draft:'Думаю', decided:'Решено, жду результата', closed:'Закрыто'};
+  const groups = {};
+  for(const d of state.decisions){ const [k] = statusOf(d); (groups[k] = groups[k] || []).push(d); }
+  list.innerHTML = Object.keys(groups).sort((a,b) => order[a]-order[b]).map(k => {
+    const ds = groups[k].sort((a,b) => (b.updated||b.created) < (a.updated||a.created) ? -1 : 1);
+    return `<div class="group">${titles[k]} · ${ds.length}</div>` + ds.map(d => {
+      const [sk, st] = statusOf(d), ch = d.alts.find(a => a.id===d.chosen), lead = leader(d);
+      const meta = [];
+      if(ch) meta.push(`✔ ${esc(ch.name)}`);
+      else if(lead) meta.push(`лидер: ${esc(lead.name)} ${altTotal(d,lead.id).toFixed(1)}`);
+      if(d.review && d.status!=='closed') meta.push(`пересмотр ${fmtDate(d.review)}`);
+      if(d.status==='draft' && d.deadline) meta.push(`решить до ${fmtDate(d.deadline)}`);
+      if(d.status==='closed' && d.fb.quality) meta.push(`мышление ${d.fb.quality}/5`);
+      return `<button class="dec" data-act="open" data-id="${d.id}">
+        <div class="t"><span class="badge b-${sk}">${st}</span>${esc(d.title) || '<span class="muted">Без названия</span>'}</div>
+        <div class="m">${meta.join(' · ') || 'создано ' + fmtDate(d.created)}</div></button>`;
+    }).join('');
+  }).join('') + `<button class="link-btn" data-act="example">Открыть пример из методики</button>`;
+}
+
+/* ============ Экран решения ============ */
+let cur = null;   // открытое решение
+const D = () => cur;
+
+function chipsHtml(field, options, colorFn){
+  const val = field.split('.').reduce((o,k) => o && o[k], cur);
+  return `<div class="chips">${options.map(([v,label]) => {
+    const on = String(val)===String(v);
+    return `<button class="chip ${on ? 'on ' + (colorFn ? colorFn(v) : '') : ''}" data-act="chip" data-f="${field}" data-v="${esc(v)}">${esc(label ?? v)}</button>`;
+  }).join('')}</div>`;
+}
+const ta = (f, ph, rows=2) => {
+  const v = f.split('.').reduce((o,k) => o && o[k], cur);
+  return `<textarea class="ta" rows="${rows}" data-f="${f}" placeholder="${esc(ph)}">${esc(v)}</textarea>`;
+};
+const sec = (id, n, title, q) => `<div class="sec" id="${id}"><div class="h"><span class="n">${n}</span><span class="tt">${title}</span></div>${q ? `<div class="q">${q}</div>` : ''}`;
+
+function openDecision(id){
+  cur = decById(id);
+  if(!cur) return;
+  const el = document.getElementById('dscreen');
+  el.innerHTML = `<div class="wrap" style="padding-top:calc(env(safe-area-inset-top) + 6px)">
+    <div class="bar-top">
+      <button class="back" data-act="back"><span>‹</span> Решения</button>
+      <button class="icon-btn" data-act="dmenu" aria-label="Действия">•••</button>
+    </div>
+    <input class="title-in" data-f="title" maxlength="120" placeholder="Какое решение мне нужно принять?" value="${esc(cur.title)}">
+    <div id="statusLine" class="muted" style="font-size:14px"></div>
+    <div class="jump">${SECTIONS.map(([id,t]) => `<button data-act="jump" data-to="${id}">${t}</button>`).join('')}</div>
+
+    ${sec('s-state','0','Состояние','Не принимай важных решений на пике эмоционального напряжения.')}
+      <div class="card"><div class="lbl">Насколько я сейчас эмоционально напряжён?</div>
+        <div id="emoBox"></div></div></div>
+
+    ${sec('s-type','1','Тип и масштаб решения','Чем дороже ошибка и сложнее её исправить, тем тщательнее должен быть анализ.')}
+      <div class="card"><div class="lbl">Тип</div><div id="typeBox"></div>
+        <div class="lbl">Масштаб</div><div id="scaleBox"></div></div></div>
+
+    ${sec('s-goal','2','Проблема и цель')}
+      <div class="card"><div class="lbl">Что именно я пытаюсь решить?</div>${ta('problem','Опиши проблему своими словами')}
+        <div class="lbl">Какого результата я хочу достичь?</div>${ta('goal','Конечная цель')}</div></div>
+
+    ${sec('s-info','3','Сбор информации','Что я знаю, чего не знаю и что предполагаю? Отделяй факты от предположений.')}
+      <div class="card"><div class="lbl">✅ Факты — что я знаю точно</div><div id="L-facts"></div>
+        <div class="lbl">🤔 Предположения — что я думаю, но не проверил</div><div id="L-assumptions"></div>
+        <div class="lbl">❓ Чего я не знаю</div><div id="L-unknowns"></div></div></div>
+
+    ${sec('s-alts','4','Альтернативы','Какие варианты действий существуют? Не ограничивай себя двумя.')}
+      <div class="card"><div id="altsBox"></div></div></div>
+
+    ${sec('s-matrix','5','Матрица взвешенных решений','По каким параметрам сравниваю варианты? Оценки от 0 до 10.')}
+      <div class="card"><div class="lbl">Критерии и веса</div><div id="critBox"></div></div>
+      <div id="matrixBox"></div></div>
+
+    ${sec('s-inv','6','Метод инверсии','Какие действия гарантированно приблизят меня к провалу — и как от них защититься?')}
+      <div id="invBox"></div></div>
+
+    ${sec('s-scen','7','Сценарный анализ','Главный вопрос: смогу ли я пережить пессимистичный сценарий?')}
+      <div class="card"><div class="lbl">🌤 Оптимистичный — если всё пойдёт хорошо</div>${ta('scen.opt','Что произойдёт?')}
+        <div class="lbl">⛅ Реалистичный — наиболее вероятный</div>${ta('scen.real','Какой результат наиболее вероятен?')}
+        <div class="lbl">⛈ Пессимистичный — если всё пойдёт плохо</div>${ta('scen.pess','Что произойдёт? В цифрах, если можно')}
+        <div class="lbl">Смогу ли я пережить пессимистичный сценарий?</div><div id="survBox"></div></div></div>
+
+    ${sec('s-loss','8','Что я могу потерять?','Деньги, время, здоровье, отношения, репутацию. Насколько это критично?')}
+      <div class="card">${ta('loss','Что и сколько я могу потерять')}
+        <div class="lbl">Насколько критично</div><div id="lossBox"></div></div></div>
+
+    ${sec('s-opp','9','Альтернативная стоимость','Каждый выбор — отказ от других возможностей.')}
+      <div class="card">${ta('oppCost','От чего я отказываюсь, выбирая этот вариант? Чем платит каждый вариант?',3)}</div></div>
+
+    ${sec('s-second','10','Мышление второго порядка','Не только последствия решения, но и последствия этих последствий.')}
+      <div id="secondBox"></div></div>
+
+    ${sec('s-against','11','Аргументы против','Ищи аргументы против собственного решения. Не путай уверенность с компетентностью.')}
+      <div class="card"><div id="L-against"></div></div></div>
+
+    ${sec('s-decide','12','Принятие решения','Какой вариант лучше всего соответствует моей цели?')}
+      <div class="card"><div class="lbl">Я выбираю</div><div id="chosenBox"></div>
+        <div class="lbl">Почему</div>${ta('why','Почему этот вариант лучше остальных')}
+        <div class="lbl">Какого результата я ожидаю</div>${ta('expect','Конкретно и измеримо, если можно')}
+        <div class="lbl">Решить до</div><input class="in" type="date" data-f="deadline" value="${esc(cur.deadline)}">
+        <div class="lbl">Когда пересмотрю решение</div><input class="in" type="date" data-f="review" value="${esc(cur.review)}">
+        <div id="decideBtn"></div></div></div>
+
+    ${sec('s-steps','13','Реализация','Какие конкретные действия необходимо предпринять?')}
+      <div class="card"><div id="stepsBox"></div></div></div>
+
+    ${sec('s-fb','14','Обратная связь','Оценивай не только результат, но и качество первоначального мышления.')}
+      <div class="card"><div class="lbl">Каков фактический результат?</div>${ta('fb.result','Что произошло на самом деле')}
+        <div class="lbl">Результат (1 — плохо, 5 — отлично)</div><div id="outBox"></div>
+        <div class="lbl">Качество моего мышления тогда (1–5)</div><div id="qualBox"></div>
+        <div class="lbl">Что скорректировать, какой урок</div>${ta('fb.lesson','Чему меня научило это решение')}
+        <div id="closeBtn"></div></div></div>
+
+    ${sec('s-check','✓','Проверка по правилам')}
+      <div class="card" id="checkBox"></div>
+      <button class="btn primary" data-act="copy">📋 Скопировать для ChatGPT / совета директоров</button>
+      <p class="hint" style="text-align:center">Решение скопируется с готовым запросом на разбор. Совет используй для разных точек зрения, но не для передачи ответственности.</p></div>
+  </div>`;
+  renderAllSections();
+  showScreen();
+  fitAll();
+}
+// все многострочные поля подстраиваются по высоте под текст
+function fitAll(){ document.querySelectorAll('#dscreen textarea').forEach(autosize); }
+// когда список перерисовывается, новые поля тоже подгоняются по высоте
+new MutationObserver(muts => {
+  for(const m of muts) for(const n of m.addedNodes){
+    if(n.nodeType!==1) continue;
+    if(n.matches('textarea')) autosize(n);
+    n.querySelectorAll && n.querySelectorAll('textarea').forEach(autosize);
+  }
+}).observe(document.getElementById('dscreen'), {childList:true, subtree:true});
+function renderAllSections(){
+  renderEmotion(); renderChips(); ['facts','assumptions','unknowns','against'].forEach(renderStrList);
+  renderAlts(); renderCrit(); renderMatrix(); renderInv(); renderSecond(); renderChosen(); renderSteps(); renderStatus(); renderChecks();
+}
+function renderEmotion(){
+  const v = cur.emotion;
+  document.getElementById('emoBox').innerHTML = `<div class="chips">${[0,1,2,3,4,5,6,7,8,9,10].map(n =>
+    `<button class="chip ${v===n ? 'on ' + (n>=7?'red':n>=4?'orange':'green') : ''}" data-act="emo" data-v="${n}" style="min-width:38px;text-align:center">${n}</button>`).join('')}</div>
+    <div class="hint">0 — полностью спокоен, 10 — на пике эмоций</div>
+    ${v!==null && v>=7 ? `<div class="bad">⚠️ Ты на пике эмоций. Запиши мысли, но окончательное решение отложи.</div>` : ''}`;
+}
+function renderChips(){
+  const tHint = TYPES.find(t => t[0]===cur.type), sHint = SCALES.find(s => s[0]===cur.scale);
+  document.getElementById('typeBox').innerHTML = chipsHtml('type', TYPES.map(t => [t[0]])) +
+    (tHint ? `<div class="hint">Подход: <b style="color:var(--text)">${tHint[1]}</b></div>` : '');
+  document.getElementById('scaleBox').innerHTML = chipsHtml('scale', SCALES.map(s => [s[0]])) +
+    (sHint ? `<div class="hint">Метод: <b style="color:var(--text)">${sHint[1]}</b></div>` : '');
+  document.getElementById('survBox').innerHTML = chipsHtml('scen.survive', [['yes','Да'],['unsure','Не уверен'],['no','Нет']], v => v==='yes'?'green':v==='no'?'red':'orange') +
+    (cur.scen.survive==='no' ? `<div class="bad">⛔ Не рискуй тем, что не можешь позволить себе потерять. Ограничь риск или выбери другой вариант.</div>` : '');
+  document.getElementById('lossBox').innerHTML = chipsHtml('lossCritical', [['Терпимо'],['Неприятно'],['Критично']], v => v==='Терпимо'?'green':v==='Критично'?'red':'orange');
+  document.getElementById('outBox').innerHTML = starsHtml('fb.outcome');
+  document.getElementById('qualBox').innerHTML = starsHtml('fb.quality');
+}
+function starsHtml(f){
+  const v = f.split('.').reduce((o,k) => o && o[k], cur);
+  return `<div class="stars">${[1,2,3,4,5].map(n => `<button class="${v===n?'on':''}" data-act="star" data-f="${f}" data-v="${n}">${n}</button>`).join('')}</div>`;
+}
+
+/* --- списки строк --- */
+const LIST_PH = {facts:'Добавить факт', assumptions:'Добавить предположение', unknowns:'Чего я не знаю?', against:'Аргумент против моего решения'};
+function renderStrList(k){
+  const box = document.getElementById('L-'+k); if(!box) return;
+  box.innerHTML = cur[k].map((v,i) => `<div class="li"><textarea class="in" rows="1" data-k="${k}" data-i="${i}">${esc(v)}</textarea>
+      <button class="x" data-act="li-del" data-k="${k}" data-i="${i}" aria-label="Удалить">×</button></div>`).join('') +
+    `<div class="li"><input class="in add-in" data-add="${k}" placeholder="+ ${LIST_PH[k]}" enterkeyhint="done"></div>`;
+}
+/* --- альтернативы --- */
+function renderAlts(){
+  const n = cur.alts.length;
+  document.getElementById('altsBox').innerHTML = cur.alts.map((a,i) => `<div class="li"><textarea class="in" rows="1" data-alt="${a.id}" placeholder="Вариант ${i+1}">${esc(a.name)}</textarea>
+      <button class="x" data-act="alt-del" data-id="${a.id}" aria-label="Удалить">×</button></div>`).join('') +
+    `<div class="li"><input class="in add-in" data-add="alts" placeholder="+ Добавить вариант" enterkeyhint="done"></div>` +
+    (n < 3 ? `<div class="warn">Вариантов: ${n}. Не ограничивай себя двумя — почти всегда есть промежуточный путь.</div>` : '');
+}
+/* --- критерии --- */
+function renderCrit(){
+  const W = wsum(cur);
+  const tpls = [...BUILTIN_TEMPLATES, ...state.templates];
+  document.getElementById('critBox').innerHTML = cur.crit.map(c => `<div class="crit-row">
+      <input class="in" data-crit="${c.id}" data-p="name" value="${esc(c.name)}" placeholder="Критерий">
+      <input class="in w" data-crit="${c.id}" data-p="w" type="number" inputmode="numeric" min="0" max="100" value="${c.w}">
+      <button class="x" data-act="crit-del" data-id="${c.id}" aria-label="Удалить">×</button></div>`).join('') +
+    `<div class="li"><input class="in add-in" data-add="crit" placeholder="+ Добавить критерий" enterkeyhint="done"></div>
+    <div class="wsum" id="wsum" style="color:${W===100?'var(--ok)':'var(--warn)'}">${cur.crit.length ? `Сумма весов: ${W}${W===100?' ✓':' — лучше 100 (итог пересчитывается пропорционально)'}` : ''}</div>
+    <div class="lbl">Начать с шаблона</div>
+    <div class="chips">${tpls.map(t => `<button class="chip" data-act="tpl" data-id="${t.id}">${esc(t.name)}</button>`).join('')}</div>
+    ${cur.crit.length ? `<button class="add-row" style="margin-top:10px" data-act="tpl-save">💾 Сохранить эти критерии как шаблон</button>` : ''}`;
+}
+/* --- матрица --- */
+function renderMatrix(){
+  const box = document.getElementById('matrixBox');
+  const alts = cur.alts;
+  if(!alts.length || !cur.crit.length){
+    box.innerHTML = `<div class="card muted" style="font-size:15px">Добавь варианты (раздел 4) и критерии — здесь появятся ползунки для оценки каждого варианта.</div>`;
+    return;
+  }
+  box.innerHTML = alts.map(a => `<div class="alt-card" data-altcard="${a.id}">
+      <div class="head"><span class="an">${esc(a.name) || 'Без названия'}</span><span class="at" id="tot-${a.id}"></span></div>
+      ${cur.crit.map(c => { const s = score(cur,a.id,c.id); return `<div class="sl">
+        <div class="top2"><span>${esc(c.name) || 'Критерий'} <span class="muted">(${c.w}%)</span></span><b id="sv-${a.id}-${c.id}">${s}</b></div>
+        <div class="ctrl"><button class="step" data-act="sc" data-a="${a.id}" data-c="${c.id}" data-d="-1">−</button>
+          <input type="range" min="0" max="10" step="1" value="${s}" data-a="${a.id}" data-c="${c.id}" style="--p:${s*10}%">
+          <button class="step" data-act="sc" data-a="${a.id}" data-c="${c.id}" data-d="1">+</button></div></div>`; }).join('')}
+    </div>`).join('') + `<div class="card"><div class="lbl">Сравнение вариантов</div><div id="cmpBox"></div></div>`;
+  box.querySelectorAll('input[type=range]').forEach(r => r.addEventListener('input', e => setScore(e.target.dataset.a, e.target.dataset.c, e.target.value)));
+  updateTotals();
+}
+function setScore(a, c, v){
+  v = clamp(v);
+  (cur.scores[a] = cur.scores[a] || {})[c] = v;
+  const lab = document.getElementById(`sv-${a}-${c}`); if(lab) lab.textContent = v;
+  const r = document.querySelector(`#matrixBox input[type=range][data-a="${a}"][data-c="${c}"]`);
+  if(r){ if(+r.value!==v) r.value = v; r.style.setProperty('--p', v*10+'%'); }
+  touch(); updateTotals(); renderChosen(); renderChecksSoon();
+}
+function updateTotals(){
+  const lead = leader(cur);
+  for(const a of cur.alts){ const t = document.getElementById('tot-'+a.id); if(t) t.innerHTML = `${altTotal(cur,a.id).toFixed(1)}<small> /100</small>`; }
+  const cmp = document.getElementById('cmpBox'); if(!cmp) return;
+  cmp.innerHTML = [...cur.alts].sort((x,y) => altTotal(cur,y.id) - altTotal(cur,x.id)).map(a => {
+    const t = altTotal(cur,a.id);
+    return `<div class="cmp ${lead && lead.id===a.id ? 'lead':''}"><span class="nm">${esc(a.name) || 'Без названия'}</span>
+      <span class="bar"><i style="width:${t}%"></i></span><span class="v">${t.toFixed(1)}</span></div>`;
+  }).join('') + `<div class="hint">Оценки и веса — твои субъективные допущения, а не объективная истина.</div>`;
+}
+/* --- инверсия --- */
+function renderInv(){
+  document.getElementById('invBox').innerHTML = `<div class="card">${cur.inversion.map((x,i) => `<div class="pair">
+      <div class="lab" style="color:var(--danger)">💀 Это гарантированно приведёт к провалу</div>
+      <div class="row"><textarea class="in" rows="1" data-inv="${i}" data-p="fail" placeholder="Например: вложить весь капитал в непроверенную нишу">${esc(x.fail)}</textarea>
+        <button class="x" data-act="inv-del" data-i="${i}" aria-label="Удалить">×</button></div>
+      <div class="lab" style="color:var(--ok)">🛡 Как я защищусь</div>
+      <textarea class="in" rows="1" data-inv="${i}" data-p="guard" placeholder="Например: вкладываю не больше 20% и сначала тестирую">${esc(x.guard)}</textarea>
+    </div>`).join('')}
+    <button class="add-row" data-act="inv-add">+ Добавить причину провала</button></div>`;
+}
+/* --- второй порядок --- */
+function renderSecond(){
+  document.getElementById('secondBox').innerHTML = `<div class="card">${cur.second.map((x,i) => `<div class="pair">
+      <div class="lab">➡️ Последствие решения</div>
+      <div class="row"><textarea class="in" rows="1" data-sec2="${i}" placeholder="Например: больше свободного времени">${esc(x.text)}</textarea>
+        <button class="x" data-act="sec-del" data-i="${i}" aria-label="Удалить">×</button></div>
+      <div class="sub-list"><div class="lab muted">↳ а это приведёт к…</div>
+        ${x.next.map((n,j) => `<div class="li"><textarea class="in" rows="1" data-sec2="${i}" data-j="${j}">${esc(n)}</textarea>
+          <button class="x" data-act="sec-sub-del" data-i="${i}" data-j="${j}" aria-label="Удалить">×</button></div>`).join('')}
+        <div class="li"><input class="in add-in" data-add="sec-sub" data-i="${i}" placeholder="+ Следующее последствие" enterkeyhint="done"></div></div>
+    </div>`).join('')}
+    <button class="add-row" data-act="sec-add">+ Добавить последствие</button></div>`;
+}
+/* --- выбор --- */
+function renderChosen(){
+  const box = document.getElementById('chosenBox'); if(!box) return;
+  const lead = leader(cur);
+  const alts = cur.alts.filter(a => filled(a.name));
+  box.innerHTML = alts.length ? `<div class="chips">${alts.map(a => `<button class="chip ${cur.chosen===a.id?'on':''}" data-act="choose" data-id="${a.id}">${esc(a.name)}${lead && lead.id===a.id && cur.crit.length ? ' ★' : ''}</button>`).join('')}</div>
+    ${lead && cur.crit.length ? `<div class="hint">★ — лидер матрицы (${altTotal(cur,lead.id).toFixed(1)})</div>` : ''}
+    ${cur.chosen && lead && cur.chosen!==lead.id && cur.crit.length ? `<div class="warn">Ты выбираешь не лидера матрицы. Это нормально, но запиши в «Почему», что матрица не учла.</div>` : ''}`
+    : `<div class="hint">Сначала добавь варианты в разделе 4.</div>`;
+  document.getElementById('decideBtn').innerHTML = cur.status==='draft'
+    ? `<button class="btn primary" data-act="decide">✅ Принять решение</button>`
+    : `<div class="hint" style="margin-top:10px">Решение принято ${fmtDate(cur.decidedAt)}.</div>`;
+  document.getElementById('closeBtn').innerHTML = cur.status==='decided'
+    ? `<button class="btn green" data-act="close">🏁 Закрыть решение</button>`
+    : cur.status==='closed' ? `<div class="hint" style="margin-top:10px">Закрыто ${fmtDate(cur.closedAt)}.</div><button class="btn" data-act="reopen">↩︎ Вернуть в работу</button>` : '';
+}
+/* --- шаги --- */
+function renderSteps(){
+  const done = cur.steps.filter(s => s.done).length;
+  document.getElementById('stepsBox').innerHTML = (cur.steps.length ? `<div class="hint" style="margin:0 0 8px">Сделано ${done} из ${cur.steps.length}</div>` : '') +
+    cur.steps.map((s,i) => `<div class="stp"><button class="cb ${s.done?'on':''}" data-act="step-tog" data-i="${i}">${s.done?'✓':''}</button>
+      <textarea class="in" rows="1" data-step="${i}">${esc(s.text)}</textarea>
+      <button class="x" data-act="step-del" data-i="${i}" aria-label="Удалить">×</button></div>`).join('') +
+    `<div class="li"><input class="in add-in" data-add="steps" placeholder="+ Добавить шаг" enterkeyhint="done"></div>`;
+}
+function renderStatus(){
+  const [k, t] = statusOf(cur);
+  document.getElementById('statusLine').innerHTML = `<span class="badge b-${k}">${t}</span>создано ${fmtDate(cur.created)}`;
+}
+function renderChecks(){
+  const box = document.getElementById('checkBox'); if(!box) return;
+  const cs = checks(cur), ok = cs.filter(c => c[0]==='ok').length;
+  box.innerHTML = `<div class="score-line">Готовность: ${ok} из ${cs.length}</div>` + cs.map(([s,t,h]) =>
+    `<div class="chk"><span class="ic">${s==='ok'?'✅':s==='bad'?'⛔':'⚠️'}</span><span>${t}${h ? `<small>${h}</small>` : ''}</span></div>`).join('');
+}
+let checkTimer = null;
+function renderChecksSoon(){ clearTimeout(checkTimer); checkTimer = setTimeout(renderChecks, 250); }
+function touch(){ cur.updated = new Date().toISOString(); saveSoon(); }
+
+function autosize(t){ if(!t.offsetParent) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+
+/* ============ Ввод текста ============ */
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(!cur || !t.closest('#dscreen')) return;
+  if(t.matches('textarea')) autosize(t);
+  const ds = t.dataset;
+  if(ds.f){
+    const path = ds.f.split('.'); let o = cur;
+    for(let i=0; i<path.length-1; i++) o = o[path[i]];
+    o[path[path.length-1]] = t.value;
+    if(ds.f==='title') renderStatus();
+  }
+  else if(ds.k && ds.i!==undefined) cur[ds.k][+ds.i] = t.value;
+  else if(ds.alt){ const a = cur.alts.find(x => x.id===ds.alt); if(a){ a.name = t.value; const h = document.querySelector(`[data-altcard="${a.id}"] .an`); if(h) h.textContent = t.value || 'Без названия'; updateTotals(); } }
+  else if(ds.crit){
+    const c = cur.crit.find(x => x.id===ds.crit); if(!c) return;
+    if(ds.p==='w'){ c.w = Math.max(0, Math.min(100, Math.round(+t.value || 0))); const W = wsum(cur), el = document.getElementById('wsum');
+      if(el){ el.textContent = `Сумма весов: ${W}${W===100?' ✓':' — лучше 100 (итог пересчитывается пропорционально)'}`; el.style.color = W===100?'var(--ok)':'var(--warn)'; }
+      updateTotals(); }
+    else c.name = t.value;
+  }
+  else if(ds.inv!==undefined) cur.inversion[+ds.inv][ds.p] = t.value;
+  else if(ds.sec2!==undefined){ const x = cur.second[+ds.sec2]; if(ds.j!==undefined) x.next[+ds.j] = t.value; else x.text = t.value; }
+  else if(ds.step!==undefined) cur.steps[+ds.step].text = t.value;
+  else return;
+  touch(); renderChecksSoon();
+});
+// после ухода из поля — обновить зависимые блоки (названия в матрице, выбор)
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(!cur || !t.closest('#dscreen')) return;
+  if(t.dataset.alt || (t.dataset.crit && t.dataset.p==='name')){ renderMatrix(); renderChosen(); }
+  if(t.dataset.f==='deadline' || t.dataset.f==='review'){ renderStatus(); }
+  renderChecks();
+});
+// строка «+ Добавить…»: Enter или уход из поля добавляет пункт
+function addFrom(inp){
+  const v = inp.value.trim(); if(!v) return;
+  const k = inp.dataset.add;
+  inp.value = '';
+  if(k==='alts'){ cur.alts.push({id: uid(), name: v}); renderAlts(); renderMatrix(); renderChosen(); }
+  else if(k==='crit'){ cur.crit.push({id: uid(), name: v, w: Math.max(0, 100 - wsum(cur))}); renderCrit(); renderMatrix(); }
+  else if(k==='steps'){ cur.steps.push({text: v, done: false}); renderSteps(); }
+  else if(k==='sec-sub'){ cur.second[+inp.dataset.i].next.push(v); renderSecond(); }
+  else { cur[k].push(v); renderStrList(k); }
+  touch(); save(); renderChecks();
+  // вернуть курсор в новую пустую строку того же списка
+  const sel = k==='sec-sub' ? `input[data-add="sec-sub"][data-i="${inp.dataset.i}"]` : `input[data-add="${k}"]`;
+  const again = document.querySelector('#dscreen ' + sel);
+  if(again && inp._viaEnter) try { again.focus({preventScroll:true}); } catch(_){}
+}
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if(t.matches && t.matches('#dscreen input[data-add]') && e.key==='Enter'){ e.preventDefault(); t._viaEnter = true; addFrom(t); }
+  else if(t.matches && t.matches('#dscreen input.in, #dscreen textarea.in') && e.key==='Enter'){ e.preventDefault(); t.blur(); }
+});
+document.addEventListener('focusout', e => {
+  const t = e.target;
+  if(t.matches && t.matches('#dscreen input[data-add]')){ t._viaEnter = false; addFrom(t); }
+});
+
+/* ============ Экраны, панели, прокрутка ============ */
+let lockY = null;
+function lockScroll(){ if(lockY!==null) return; lockY = scrollY; const b = document.body.style; b.position='fixed'; b.top=`-${lockY}px`; b.left='0'; b.right='0'; b.width='100%'; }
+function unlockScroll(){ if(lockY===null) return; const y = lockY; lockY = null; const b = document.body.style; b.position=''; b.top=''; b.left=''; b.right=''; b.width=''; scrollTo(0,y); setTimeout(() => scrollTo(0,y), 60); }
+const screenOpen = () => !document.getElementById('dscreen').classList.contains('hidden');
+function showScreen(){ lockScroll(); const el = document.getElementById('dscreen'); el.classList.remove('hidden'); el.scrollTop = 0; }
+function isBlank(d){
+  const strip = o => { const c = JSON.parse(JSON.stringify(o)); delete c.id; delete c.created; delete c.updated; return JSON.stringify(c); };
+  return strip(d) === strip(blankDecision());
+}
+function closeDecision(){
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if(cur && isBlank(cur)) state.decisions = state.decisions.filter(x => x.id !== cur.id);   // пустое не сохраняем
+  save(); cur = null;
+  document.getElementById('dscreen').classList.add('hidden');
+  if(!document.querySelector('.backdrop')) unlockScroll();
+  renderMain();
+}
+function openSheet(html){
+  if(!screenOpen()) lockScroll();
+  document.getElementById('sheetRoot').innerHTML = `<div class="backdrop" data-act="sheet-bg"><div class="sheet"><div class="grab"></div>${html}</div></div>`;
+}
+function closeSheet(){ document.getElementById('sheetRoot').innerHTML = ''; if(!screenOpen()) unlockScroll(); }
+document.addEventListener('touchmove', e => {
+  if(!document.querySelector('.backdrop')) return;
+  const sh = e.target.closest && e.target.closest('.sheet');
+  if(sh && sh.scrollHeight > sh.clientHeight + 1) return;
+  if(e.cancelable) e.preventDefault();
+}, {passive:false});
+
+/* ============ Текст для ChatGPT ============ */
+function buildPrompt(d){
+  const L = [];
+  const list = (title, arr) => { const a = nonEmpty(arr); if(a.length){ L.push(title); a.forEach(x => L.push('• ' + x)); } };
+  L.push('Ты — мой независимый советник (совет директоров). Ниже моё решение, разобранное по методологии принятия решений.');
+  L.push('Проанализируй его: 1) найди слабые места и пробелы в анализе; 2) какие предположения выданы за факты; 3) какие альтернативы я упустил; 4) сильнейшие аргументы против; 5) риски, которых я не вижу, и переживаемость худшего сценария; 6) последствия второго порядка; 7) оцени качество мышления по шкале 1–10. Не принимай решение за меня — помоги мне его проверить.');
+  L.push('');
+  L.push('РЕШЕНИЕ: ' + (d.title || '—'));
+  if(d.emotion!==null) L.push(`Эмоциональное напряжение: ${d.emotion}/10`);
+  if(d.type) L.push('Тип: ' + d.type);
+  if(d.scale) L.push('Масштаб: ' + d.scale);
+  if(filled(d.problem)) L.push('Проблема: ' + d.problem.trim());
+  if(filled(d.goal)) L.push('Цель: ' + d.goal.trim());
+  list('Факты:', d.facts); list('Предположения:', d.assumptions); list('Чего я не знаю:', d.unknowns);
+  const alts = d.alts.filter(a => filled(a.name));
+  if(alts.length){
+    L.push('Альтернативы:');
+    alts.forEach(a => L.push('• ' + a.name + (d.crit.length ? ` — ${altTotal(d,a.id).toFixed(1)}/100` : '')));
+  }
+  if(d.crit.length && alts.length){
+    L.push('Матрица (критерий, вес: оценки 0–10):');
+    d.crit.forEach(c => L.push(`• ${c.name} (${c.w}%): ` + alts.map(a => `${a.name} ${score(d,a.id,c.id)}`).join(', ')));
+  }
+  const inv = d.inversion.filter(x => filled(x.fail));
+  if(inv.length){ L.push('Инверсия (путь к провалу → защита):'); inv.forEach(x => L.push(`• ${x.fail} → ${x.guard || 'защиты нет'}`)); }
+  if(filled(d.scen.opt) || filled(d.scen.real) || filled(d.scen.pess)){
+    L.push('Сценарии:');
+    if(filled(d.scen.opt)) L.push('• Оптимистичный: ' + d.scen.opt.trim());
+    if(filled(d.scen.real)) L.push('• Реалистичный: ' + d.scen.real.trim());
+    if(filled(d.scen.pess)) L.push('• Пессимистичный: ' + d.scen.pess.trim());
+    if(d.scen.survive) L.push('• Переживу ли пессимистичный: ' + ({yes:'да', no:'нет', unsure:'не уверен'})[d.scen.survive]);
+  }
+  if(filled(d.loss)) L.push('Что могу потерять: ' + d.loss.trim() + (d.lossCritical ? ` (${d.lossCritical.toLowerCase()})` : ''));
+  if(filled(d.oppCost)) L.push('Альтернативная стоимость: ' + d.oppCost.trim());
+  const sec = d.second.filter(x => filled(x.text));
+  if(sec.length){ L.push('Последствия (второй порядок):'); sec.forEach(x => L.push(`• ${x.text}` + (nonEmpty(x.next).length ? ' → ' + nonEmpty(x.next).join(' → ') : ''))); }
+  list('Аргументы против:', d.against);
+  const ch = d.alts.find(a => a.id===d.chosen);
+  if(ch) L.push('Мой выбор: ' + ch.name);
+  if(filled(d.why)) L.push('Почему: ' + d.why.trim());
+  if(filled(d.expect)) L.push('Ожидаемый результат: ' + d.expect.trim());
+  if(d.deadline) L.push('Решить до: ' + d.deadline);
+  if(d.review) L.push('Пересмотр: ' + d.review);
+  const st = d.steps.filter(s => filled(s.text));
+  if(st.length){ L.push('План действий:'); st.forEach(s => L.push(`• [${s.done?'x':' '}] ${s.text}`)); }
+  if(filled(d.fb.result)){ L.push('Фактический результат: ' + d.fb.result.trim()); if(d.fb.outcome) L.push(`Оценка результата: ${d.fb.outcome}/5`); if(d.fb.quality) L.push(`Оценка качества мышления: ${d.fb.quality}/5`); if(filled(d.fb.lesson)) L.push('Урок: ' + d.fb.lesson.trim()); }
+  return L.join('\n');
+}
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch(e){}
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly',''); t.style.position = 'fixed'; t.style.top = '0'; t.style.opacity = '0';
+  document.body.appendChild(t); t.select(); try { t.setSelectionRange(0, text.length); } catch(_){}
+  let ok = false; try { ok = document.execCommand('copy'); } catch(_){}
+  t.remove(); return ok;
+}
+async function copyForGpt(){
+  save();
+  const text = buildPrompt(cur);
+  if(await copyText(text)){ toast('Скопировано — вставь в ChatGPT'); return; }
+  openSheet(`<h2>Текст для ChatGPT</h2><p>Скопировать автоматически не получилось. Нажми «Поделиться» или выдели текст вручную.</p>
+    <textarea class="ta" readonly rows="10" style="min-height:200px">${esc(text)}</textarea>
+    <button class="btn primary" data-act="share-text">📤 Поделиться</button>
+    <button class="btn" data-act="sheet-close">Закрыть</button>`);
+}
+
+/* ============ Пример из методики ============ */
+function createExample(){
+  const d = blankDecision();
+  d.title = 'Уйти из найма в предпринимательство?';
+  d.type = 'Труднообратимое'; d.scale = 'Стратегическое';
+  d.problem = 'Работа даёт стабильный доход, но не оставляет времени и сил на своё дело.';
+  d.goal = 'Построить собственный бизнес, не потеряв финансовую устойчивость.';
+  d.facts = ['Есть стабильная зарплата', 'Сбережений хватит примерно на N месяцев'];
+  d.assumptions = ['Бизнес выйдет на доход за 6–12 месяцев'];
+  d.unknowns = ['Реальный спрос на мою идею'];
+  const a1 = uid(), a2 = uid(), a3 = uid();
+  d.alts = [{id:a1, name:'Остаться на работе'}, {id:a2, name:'Подготовить постепенный уход'}, {id:a3, name:'Уволиться сейчас'}];
+  d.crit = BUILTIN_TEMPLATES[0].crit.map(([name,w]) => ({id: uid(), name, w}));
+  const S = {[a1]:[9,2,5,5,3], [a2]:[7,6,5,8,7], [a3]:[3,9,4,8,9]};
+  for(const a of d.alts){ d.scores[a.id] = {}; d.crit.forEach((c,i) => d.scores[a.id][c.id] = S[a.id][i]); }
+  d.inversion = [
+    {fail:'Вложить весь капитал в непроверенную нишу', guard:'Сначала проверяю нишу малыми деньгами'},
+    {fail:'Уйти без финансового резерва', guard:'Коплю резерв на 6–12 месяцев расходов'},
+    {fail:'Выбрать ненадёжного партнёра', guard:''},
+    {fail:'Игнорировать экономику бизнеса', guard:'Считаю юнит-экономику до запуска'}];
+  d.second = [
+    {text:'Больше свободного времени', next:['Возможность развивать бизнес', 'Потенциальная независимость']},
+    {text:'Потеря стабильного дохода', next:['Финансовое давление', 'Риск поспешных бизнес-решений']}];
+  d.oppCost = 'Оставаясь на работе, сохраняю доход, но трачу время, которое мог бы вложить в своё дело. Увольняясь, получаю время, но теряю стабильный доход.';
+  d.note = 'Оценки и веса условные — из примера методики.';
+  state.decisions.unshift(d); save();
+  openDecision(d.id);
+  toast('Пример создан — можно править или удалить');
+}
+
+/* ============ Меню ============ */
+function menuSheet(){
+  openSheet(`<h2>Решения</h2>
+    <div class="group" style="margin-top:4px">8 правил</div>
+    <ol style="padding-left:20px;margin:0 0 6px">${RULES.map(r => `<li>${r}</li>`).join('')}</ol>
+    <p style="font-size:14px">Не стремись всегда принимать правильные решения. Построй систему, при которой ошибки не уничтожают тебя, а каждый результат улучшает следующее решение.</p>
+    <div class="group">Резервная копия</div>
+    <p>Всё хранится только на этом телефоне. Сохраняй копию в «Файлы» или iCloud.</p>
+    <button class="btn primary" data-act="export">💾 Сохранить копию</button>
+    <button class="btn" data-act="import">📂 Загрузить из файла</button>
+    <button class="btn" data-act="sheet-close">Закрыть</button>
+    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 1</p>`);
+}
+function dMenu(){
+  openSheet(`<h2>Действия</h2>
+    <button class="btn primary" data-act="copy">📋 Скопировать для ChatGPT</button>
+    <button class="btn" data-act="dup">📄 Создать копию решения</button>
+    <button class="btn red" data-act="del">🗑 Удалить решение</button>
+    <button class="btn" data-act="sheet-close">Отмена</button>`);
+}
+async function exportData(){
+  save();
+  const json = JSON.stringify(state, null, 2), name = `resheniya-${todayKey()}.json`;
+  let file = null; try { file = new File([json], name, {type:'application/json'}); } catch(e){}
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file], title:'Решения — резервная копия'}); return; } catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  const url = URL.createObjectURL(new Blob([json], {type:'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000); toast('Копия сохранена');
+}
+document.getElementById('importInput').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if(!f) return;
+  let data; try { data = normalize(JSON.parse(await f.text())); } catch(err){ toast('Это не файл резервной копии'); return; }
+  let added = 0;
+  for(const d of data.decisions) if(!decById(d.id)){ state.decisions.push(d); added++; }
+  for(const t of data.templates) if(!state.templates.some(x => x.id===t.id)) state.templates.push(t);
+  save(); closeSheet(); renderMain(); toast(added ? `Загружено решений: ${added}` : 'Всё это уже есть');
+});
+
+/* ============ Нажатия ============ */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]');
+  if(!t) return;
+  const a = t.dataset.act;
+  switch(a){
+    case 'new': { const d = blankDecision(); state.decisions.unshift(d); save(); openDecision(d.id); break; }
+    case 'example': createExample(); break;
+    case 'open': openDecision(t.dataset.id); break;
+    case 'back': closeDecision(); break;
+    case 'menu': menuSheet(); break;
+    case 'dmenu': dMenu(); break;
+    case 'jump': { const s = document.getElementById(t.dataset.to); if(s) s.scrollIntoView({behavior:'smooth', block:'start'}); break; }
+    case 'emo': { const v = +t.dataset.v; cur.emotion = cur.emotion===v ? null : v; renderEmotion(); touch(); renderChecks(); break; }
+    case 'chip': {
+      const path = t.dataset.f.split('.'); let o = cur;
+      for(let i=0; i<path.length-1; i++) o = o[path[i]];
+      const k = path[path.length-1]; o[k] = o[k]===t.dataset.v ? '' : t.dataset.v;
+      renderChips(); touch(); renderChecks(); break;
+    }
+    case 'star': { const path = t.dataset.f.split('.'), v = +t.dataset.v; cur[path[0]][path[1]] = cur[path[0]][path[1]]===v ? 0 : v; renderChips(); touch(); break; }
+    case 'li-del': cur[t.dataset.k].splice(+t.dataset.i,1); renderStrList(t.dataset.k); touch(); renderChecks(); break;
+    case 'alt-del': {
+      const id = t.dataset.id; cur.alts = cur.alts.filter(x => x.id!==id); delete cur.scores[id];
+      if(cur.chosen===id) cur.chosen = '';
+      renderAlts(); renderMatrix(); renderChosen(); touch(); renderChecks(); break;
+    }
+    case 'crit-del': cur.crit = cur.crit.filter(x => x.id!==t.dataset.id); renderCrit(); renderMatrix(); renderChosen(); touch(); renderChecks(); break;
+    case 'tpl': {
+      const tp = [...BUILTIN_TEMPLATES, ...state.templates].find(x => x.id===t.dataset.id); if(!tp) break;
+      if(cur.crit.length && !confirm(`Заменить текущие критерии шаблоном «${tp.name}»?`)) break;
+      cur.crit = tp.crit.map(([name,w]) => ({id: uid(), name, w}));
+      renderCrit(); renderMatrix(); renderChosen(); touch(); renderChecks(); toast('Шаблон применён'); break;
+    }
+    case 'tpl-save': {
+      const name = prompt('Название шаблона', cur.title ? cur.title.slice(0,40) : 'Мой шаблон');
+      if(!name || !name.trim()) break;
+      state.templates.push({id: uid(), name: name.trim(), crit: cur.crit.filter(c => filled(c.name)).map(c => [c.name, c.w])});
+      save(); renderCrit(); toast('Шаблон сохранён'); break;
+    }
+    case 'sc': { const v = score(cur, t.dataset.a, t.dataset.c) + (+t.dataset.d); setScore(t.dataset.a, t.dataset.c, v); break; }
+    case 'inv-add': cur.inversion.push({fail:'', guard:''}); renderInv(); touch(); break;
+    case 'inv-del': cur.inversion.splice(+t.dataset.i,1); renderInv(); touch(); renderChecks(); break;
+    case 'sec-add': cur.second.push({text:'', next:[]}); renderSecond(); touch(); break;
+    case 'sec-del': cur.second.splice(+t.dataset.i,1); renderSecond(); touch(); renderChecks(); break;
+    case 'sec-sub-del': cur.second[+t.dataset.i].next.splice(+t.dataset.j,1); renderSecond(); touch(); renderChecks(); break;
+    case 'choose': cur.chosen = cur.chosen===t.dataset.id ? '' : t.dataset.id; renderChosen(); touch(); renderChecks(); break;
+    case 'decide': {
+      if(!cur.chosen){ toast('Сначала выбери вариант'); break; }
+      const bad = checks(cur).filter(c => c[0]==='bad');
+      if(bad.length && !confirm('Есть серьёзные предупреждения:\n\n' + bad.map(b => '• ' + b[1].replace(/<[^>]+>/g,'')).join('\n') + '\n\nВсё равно принять решение?')) break;
+      cur.status = 'decided'; cur.decidedAt = new Date().toISOString();
+      if(!cur.review) toast('Решение принято. Назначь дату пересмотра'); else toast('Решение принято');
+      renderChosen(); renderStatus(); touch(); save(); renderChecks(); break;
+    }
+    case 'close': {
+      if(!filled(cur.fb.result) && !confirm('Фактический результат не записан. Всё равно закрыть?')) break;
+      cur.status = 'closed'; cur.closedAt = new Date().toISOString();
+      renderChosen(); renderStatus(); touch(); save(); toast('Решение закрыто'); break;
+    }
+    case 'reopen': cur.status = cur.decidedAt ? 'decided' : 'draft'; cur.closedAt = ''; renderChosen(); renderStatus(); touch(); save(); break;
+    case 'step-tog': cur.steps[+t.dataset.i].done = !cur.steps[+t.dataset.i].done; renderSteps(); touch(); break;
+    case 'step-del': cur.steps.splice(+t.dataset.i,1); renderSteps(); touch(); break;
+    case 'copy': closeSheet(); await copyForGpt(); break;
+    case 'share-text': try { await navigator.share({text: buildPrompt(cur)}); } catch(_){} break;
+    case 'dup': {
+      closeSheet();
+      const c = normDecision(JSON.parse(JSON.stringify(cur)));
+      c.id = uid(); c.title = (cur.title || 'Решение') + ' (копия)'; c.created = new Date().toISOString();
+      c.status = 'draft'; c.decidedAt = ''; c.closedAt = ''; c.fb = {result:'', outcome:0, quality:0, lesson:''};
+      state.decisions.unshift(c); save(); openDecision(c.id); toast('Копия создана'); break;
+    }
+    case 'del': {
+      closeSheet();
+      if(confirm(`Удалить решение «${cur.title || 'Без названия'}»? Отменить это нельзя.`)){
+        state.decisions = state.decisions.filter(x => x.id!==cur.id); save(); closeDecision(); toast('Решение удалено');
+      }
+      break;
+    }
+    case 'sheet-bg': if(e.target===t) closeSheet(); break;
+    case 'sheet-close': closeSheet(); break;
+    case 'export': exportData(); break;
+    case 'import': document.getElementById('importInput').click(); break;
+  }
+});
+
+/* ============ Прочее ============ */
+let toastTimer = null;
+function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1900); }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState!=='visible') save(); else if(!cur) renderMain(); });
+window.addEventListener('pagehide', save);
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+  window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js', {scope:'../'}).catch(()=>{}));
+}
+renderMain();
+</script>
+<script src="../tabbar.js" data-toast="bottom"></script>
+</body>
+</html>

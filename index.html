@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Вайб</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Вайб">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="tabbar.css">
+<style>
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --text:#1C1C1E; --muted:#8E8E93; --line:#E5E5EA; --field:#F2F2F7; --sheet:#FFFFFF;
+  --accent:#0A84FF; --ok:#34C759; --warn:#FF9500; --danger:#FF3B30;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#000; --card:#1C1C1E; --text:#F2F2F7; --line:#2C2C2E; --field:#2C2C2E; --sheet:#1C1C1E; --shadow:none; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+a{color:inherit;text-decoration:none}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.wrap{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px 24px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0 16px}
+.top .sub{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.top h1{margin:2px 0 0;font-size:32px;font-weight:800;letter-spacing:-.02em}
+.icon-btn{width:40px;height:40px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-size:19px;color:var(--accent);font-weight:700;flex:none}
+
+.tile{display:block;background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.tile:active{transform:scale(.985)}
+.th{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.th .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:19px;flex:none}
+.th .nm{font-weight:800;font-size:18px;flex:1}
+.th .num{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.th .go{color:var(--muted);font-size:20px}
+.bar{height:7px;border-radius:4px;background:var(--field);overflow:hidden;margin:2px 0 8px}
+.bar i{display:block;height:100%;border-radius:4px}
+.row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:15px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .dot{width:10px;height:10px;border-radius:5px;flex:none}
+.row .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .rt{color:var(--muted);font-size:13px;white-space:nowrap}
+.note{font-size:14px;color:var(--muted)}
+.ok{color:var(--ok);font-weight:700}
+.empty{font-size:15px;color:var(--muted)}
+
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--sheet);width:100%;max-width:600px;max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;
+  padding:8px 18px calc(env(safe-area-inset-bottom) + 18px);animation:up .25s ease}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h2{font-size:20px;margin:4px 0 12px}
+.sheet p,.sheet li{color:var(--muted);font-size:15px}
+.sheet li b{color:var(--text)}
+.sheet ol{padding-left:20px}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;font-weight:700;font-size:17px;text-align:center;margin-top:10px;background:var(--field)}
+.btn.primary{background:var(--accent);color:#fff}
+.group{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;margin:18px 2px 6px}
+.res{font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 78px);transform:translate(-50%,20px);
+  background:rgba(30,30,30,.94);color:#fff;padding:10px 18px;border-radius:22px;font-size:15px;z-index:100;
+  opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="sub" id="dateLabel"></div><h1 id="hello">Сегодня</h1></div>
+    <button class="icon-btn" data-act="menu" aria-label="Меню">•••</button>
+  </header>
+  <div id="tiles"></div>
+</div>
+<div id="sheetRoot"></div>
+<input type="file" id="fileInput" accept="application/json,.json" multiple class="hidden">
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const KEYS = {habits:'habits-app-v1', nedelya:'nedelya-v1', celi:'celi-v1', nishi:'nishi-v1', resheniya:'resheniya-v1'};
+const NAMES = {habits:'Привычки', nedelya:'Неделя', celi:'Цели', nishi:'Ниши', resheniya:'Решения'};
+const DAYS = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const WD_FULL = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const addDays = (d,n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+const wdi = d => (d.getDay()+6)%7;
+function plural(n, one, few, many){ const a = Math.abs(n)%100, b = a%10; if(a>10&&a<20) return many; if(b===1) return one; if(b>=2&&b<=4) return few; return many; }
+function read(app){ try { const r = localStorage.getItem(KEYS[app]); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
+const filled = s => typeof s==='string' && s.trim().length > 0;
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+
+/* ============ Плитки ============ */
+function tile(app, icon, color, numHtml, body){
+  return `<a class="tile" href="${app}/"><div class="th"><span class="ic" style="background:color-mix(in srgb,${color} 18%,transparent)">${icon}</span>
+    <span class="nm">${NAMES[app]}</span>${numHtml ? `<span class="num">${numHtml}</span>` : ''}<span class="go">›</span></div>${body}</a>`;
+}
+function habitsTile(){
+  const s = read('habits');
+  if(!s || !Array.isArray(s.habits) || !s.habits.length) return tile('habits','🔥','#FF9500','', `<div class="empty">Пока нет привычек — добавь первую.</div>`);
+  const t = today(), tk = dkey(t), w = wdi(t);
+  const doH = s.habits.filter(h => h.type!=='quit' && (!Array.isArray(h.days) || h.days[w]));
+  const done = doH.filter(h => s.done && s.done[h.id] && s.done[h.id][tk]);
+  const quit = s.habits.filter(h => h.type==='quit');
+  const rows = doH.map(h => {
+    const ok = s.done && s.done[h.id] && s.done[h.id][tk];
+    return `<div class="row"><span class="dot" style="background:${h.color}"></span><span class="tx">${esc(h.name)}</span><span class="rt">${ok ? '<span class="ok">✓ сделано</span>' : 'ждёт отметки'}</span></div>`;
+  }).join('') + quit.map(h => {
+    const slipped = s.slips && s.slips[h.id] && s.slips[h.id][tk];
+    return `<div class="row"><span class="dot" style="background:${h.color}"></span><span class="tx">🛡️ ${esc(h.name)}</span><span class="rt">${slipped ? 'срыв сегодня' : 'держусь'}</span></div>`;
+  }).join('');
+  const all = doH.length && done.length===doH.length;
+  return tile('habits','🔥','#FF9500', doH.length ? `${done.length} из ${doH.length}` : '',
+    (doH.length ? `<div class="bar"><i style="width:${pct(done.length,doH.length)}%;background:${all ? 'var(--ok)' : '#FF9500'}"></i></div>` : '') +
+    (all ? `<div class="note" style="margin-bottom:4px">🎉 Все привычки на сегодня выполнены!</div>` : '') + rows);
+}
+function nedelyaTile(){
+  const s = read('nedelya');
+  if(!s || !s.req) return tile('nedelya','📋','#0A84FF','', `<div class="empty">Открой «Неделю», чтобы заполнить дела по дням.</div>`);
+  const t = today(), tk = dkey(t), w = wdi(t);
+  // «Неделя» сегодня ещё не открывалась — повторяем её смену дня: галочки сегодняшнего дня недели
+  // сбрасываются, только если он сам уже прошёл с последнего открытия (неделю назад или раньше)
+  const stale = !!s.lastDate && s.lastDate < tk;
+  const resetToday = stale && (t - parseKey(s.lastDate)) / 864e5 >= 7;
+  const req = (s.req[w] || []).map(x => ({...x, done: resetToday ? false : !!x.done}));
+  let once = (s.once[w] || []).filter(x => !(resetToday && x.done));
+  if(stale && s.lastDate){
+    for(let d = parseKey(s.lastDate); d < t && (t - d) / 864e5 <= 7; d = addDays(d,1)){
+      const pw = wdi(d); if(pw===w) continue;
+      once = once.concat((s.once[pw] || []).filter(x => !x.done));
+    }
+  }
+  const all = [...req, ...once], done = all.filter(x => x.done).length;
+  const left = all.filter(x => !x.done);
+  const order = (s.order || []).filter(x => !x.done);
+  const rows = left.slice(0,6).map(x => `<div class="row"><span class="dot" style="background:${req.includes(x) ? '#FF9500' : '#34C759'}"></span><span class="tx">${esc(x.text)}</span></div>`).join('') +
+    (left.length > 6 ? `<div class="note" style="padding-top:4px">и ещё ${left.length-6}…</div>` : '');
+  return tile('nedelya','📋','#0A84FF', all.length ? `${done} из ${all.length}` : '',
+    (all.length ? `<div class="bar"><i style="width:${pct(done,all.length)}%;background:${done===all.length ? 'var(--ok)' : 'var(--accent)'}"></i></div>` : '') +
+    `<div class="note" style="margin-bottom:4px">${DAYS[w]}${all.length ? (left.length ? ` · осталось ${left.length}` : ' · всё сделано ✓') : ' · дел нет'}</div>` + rows +
+    (order.length ? `<div class="row"><span class="dot" style="background:var(--danger)"></span><span class="tx"><b>🛒 Нужно заказать: ${order.length}</b></span></div>` : ''));
+}
+function celiTile(){
+  const s = read('celi');
+  const active = s && Array.isArray(s.goals) ? s.goals.filter(g => !g.done) : [];
+  if(!active.length) return tile('celi','🎯','#FF3B30','', `<div class="empty">Добавь цели на доску по значимости.</div>`);
+  const COL = ['#34C759','#FFCC00','#FF3B30'];
+  const names = Array.isArray(s.cols) ? s.cols : ['Низкая','Средняя','Высокая'];
+  const tk = dkey(today());
+  const late = active.filter(g => g.deadline && g.deadline < tk).length;
+  const next = [];
+  for(const c of [2,1,0]) for(const g of active.filter(g => g.col===c)) for(const a of (g.actions||[])) if(!a.done) next.push({g, a});
+  const rows = next.slice(0,4).map(({g,a}) => `<div class="row"><span class="dot" style="background:${COL[g.col]}"></span><span class="tx">${esc(a.text)}</span><span class="rt">${esc((g.title||'').slice(0,18))}</span></div>`).join('');
+  return tile('celi','🎯','#FF3B30', `${active.length}`,
+    `<div class="note" style="margin-bottom:4px">${[2,1,0].map(c => `${esc(names[c])}: ${active.filter(g => g.col===c).length}`).join(' · ')}${late ? ` · <span style="color:var(--danger);font-weight:700">просрочено ${late}</span>` : ''}</div>` +
+    (rows ? `<div class="note" style="margin:2px 0">Следующие действия:</div>` + rows : `<div class="empty">Добавь действия внутри целей.</div>`));
+}
+function nishiTile(){
+  const s = read('nishi');
+  if(!s || !Array.isArray(s.niches) || !s.niches.length) return tile('nishi','🧭','#16a34a','', `<div class="empty">Оцени первую бизнес-идею.</div>`);
+  const W = [25,20,20,10,15,10];   // веса критериев, как в «Нишах»
+  const total = e => typeof e.total==='number' ? e.total : (e.scores||[]).reduce((s,v,i) => s + (W[i]||0)*(+v||0)/10, 0);
+  const last = n => { const e = n.evals[n.evals.length-1]; return {date: e.date, total: total(e)}; };
+  const ns = s.niches.filter(n => Array.isArray(n.evals) && n.evals.length).sort((a,b) => last(b).total - last(a).total);
+  const verdict = t => t>=80 ? ['Приоритет для проверки','#16a34a'] : t>=65 ? ['Перспективная','#65a30d'] : t>=50 ? ['Сомнительная','#d97706'] : ['Низкая','#dc2626'];
+  const month = Date.now() - 30*864e5;
+  const stale = ns.filter(n => Date.parse(last(n).date) < month).length;
+  const rows = ns.slice(0,3).map(n => { const [v,c] = verdict(last(n).total);
+    return `<div class="row"><span class="dot" style="background:${c}"></span><span class="tx">${esc(n.name)}</span><span class="rt" style="color:${c};font-weight:700">${last(n).total.toFixed(1)}</span></div>`; }).join('');
+  return tile('nishi','🧭','#16a34a', `${ns.length}`,
+    `<div class="note" style="margin-bottom:4px">Лучшие ниши${stale ? ` · ${stale} давно не переоценивал` : ''}</div>` + rows);
+}
+function resheniyaTile(){
+  const s = read('resheniya');
+  if(!s || !Array.isArray(s.decisions) || !s.decisions.length) return tile('resheniya','⚖️','#5E5CE6','', `<div class="empty">Запиши первое решение в дневник.</div>`);
+  const tk = dkey(today());
+  const review = s.decisions.filter(d => d.status==='decided' && d.review && d.review <= tk);
+  const drafts = s.decisions.filter(d => d.status==='draft' || !d.status);
+  const overdue = drafts.filter(d => d.deadline && d.deadline < tk);
+  const rows = review.map(d => `<div class="row"><span class="dot" style="background:var(--warn)"></span><span class="tx">${esc(d.title) || 'Без названия'}</span><span class="rt">пересмотреть</span></div>`).join('') +
+    overdue.map(d => `<div class="row"><span class="dot" style="background:var(--danger)"></span><span class="tx">${esc(d.title) || 'Без названия'}</span><span class="rt">срок решения прошёл</span></div>`).join('') +
+    drafts.filter(d => !overdue.includes(d)).slice(0,3).map(d => `<div class="row"><span class="dot" style="background:#8E8E93"></span><span class="tx">${esc(d.title) || 'Без названия'}</span><span class="rt">думаю${d.deadline ? ' · до ' + d.deadline.slice(8,10) + '.' + d.deadline.slice(5,7) : ''}</span></div>`).join('');
+  const attention = review.length + overdue.length;
+  return tile('resheniya','⚖️','#5E5CE6', attention ? `<span style="color:var(--warn)">${attention} ⚠️</span>` : '',
+    rows || `<div class="empty">Нет решений, ждущих внимания.</div>`);
+}
+function render(){
+  const t = new Date(), h = t.getHours();
+  document.getElementById('hello').textContent = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  document.getElementById('dateLabel').textContent = `${WD_FULL[t.getDay()]}, ${t.getDate()} ${MONTHS_GEN[t.getMonth()]}`;
+  document.getElementById('tiles').innerHTML = habitsTile() + nedelyaTile() + celiTile() + nishiTile() + resheniyaTile();
+}
+
+/* ============ Перенос данных и общая копия ============ */
+function detect(obj){
+  if(!obj || typeof obj!=='object') return null;
+  if(obj.vaib===1 && obj.data) return 'all';
+  if(Array.isArray(obj.habits)) return 'habits';
+  if(obj.req && obj.once) return 'nedelya';
+  if(Array.isArray(obj.goals)) return 'celi';
+  if(Array.isArray(obj.niches)) return 'nishi';
+  if(Array.isArray(obj.decisions)) return 'resheniya';
+  return null;
+}
+function isEmpty(app){
+  const s = read(app); if(!s) return true;
+  if(app==='habits') return !(s.habits||[]).length;
+  if(app==='nishi') return !(s.niches||[]).length;
+  if(app==='resheniya') return !(s.decisions||[]).length;
+  if(app==='celi') return !(s.goals||[]).length;
+  if(app==='nedelya') return !['req','once','temp'].some(k => Object.values(s[k]||{}).some(a => Array.isArray(a) && a.length)) && !(s.order||[]).length;
+  return true;
+}
+async function importFiles(files){
+  const res = [];
+  for(const f of files){
+    let obj = null;
+    try { obj = JSON.parse(await f.text()); } catch(e){ res.push(`❌ ${esc(f.name)} — не файл резервной копии`); continue; }
+    const kind = detect(obj);
+    if(!kind){ res.push(`❌ ${esc(f.name)} — не понял, из какого это приложения`); continue; }
+    if(kind==='all'){
+      const apps = Object.keys(KEYS).filter(a => obj.data[a]);
+      if(!confirm(`Восстановить общую копию «Вайба» (${apps.map(a => NAMES[a]).join(', ')})? Данные в этих разделах будут заменены.`)){ res.push(`⏭ ${esc(f.name)} — пропущено`); continue; }
+      for(const a of apps) localStorage.setItem(KEYS[a], JSON.stringify(obj.data[a]));
+      res.push(`✅ ${esc(f.name)} — восстановлено: ${apps.map(a => NAMES[a]).join(', ')}`);
+      continue;
+    }
+    if(isEmpty(kind)){
+      localStorage.setItem(KEYS[kind], JSON.stringify(obj));
+      res.push(`✅ ${esc(f.name)} → <b>${NAMES[kind]}</b>`);
+    } else {
+      res.push(`⚠️ ${esc(f.name)} — в разделе «${NAMES[kind]}» уже есть данные. Загрузи этот файл внутри раздела (••• → «Загрузить из файла»), там данные объединятся.`);
+    }
+  }
+  render();
+  openSheet(`<h2>Перенос данных</h2>${res.map(r => `<div class="res">${r}</div>`).join('')}
+    <button class="btn primary" data-act="close">Готово</button>`);
+}
+document.getElementById('fileInput').addEventListener('change', e => {
+  const files = [...(e.target.files || [])]; e.target.value = '';
+  if(files.length) importFiles(files);
+});
+async function exportAll(){
+  const data = {};
+  for(const a of Object.keys(KEYS)){ const s = read(a); if(s) data[a] = s; }
+  const json = JSON.stringify({vaib:1, date:new Date().toISOString(), data}, null, 2);
+  const name = `vaib-${dkey(today())}.json`;
+  let file = null; try { file = new File([json], name, {type:'application/json'}); } catch(e){}
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file], title:'Вайб — резервная копия'}); return; } catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  const url = URL.createObjectURL(new Blob([json], {type:'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000); toast('Копия сохранена');
+}
+
+/* ============ Панели ============ */
+function openSheet(html){ document.getElementById('sheetRoot').innerHTML = `<div class="backdrop" data-act="bg"><div class="sheet"><div class="grab"></div>${html}</div></div>`; }
+function closeSheet(){ document.getElementById('sheetRoot').innerHTML = ''; }
+document.addEventListener('touchmove', e => {
+  if(!document.querySelector('.backdrop')) return;
+  const sh = e.target.closest && e.target.closest('.sheet');
+  if(sh && sh.scrollHeight > sh.clientHeight + 1) return;
+  if(e.cancelable) e.preventDefault();
+}, {passive:false});
+function menu(){
+  openSheet(`<h2>Вайб</h2>
+    <div class="group" style="margin-top:4px">Перенос из старых приложений</div>
+    <ol>
+      <li>Открой старое приложение (Привычки, Неделя, Ниши или Решения) → <b>•••</b> или <b>⚙︎</b> → <b>«Сохранить копию»</b> → сохрани в «Файлы».</li>
+      <li>Повтори для каждого старого приложения.</li>
+      <li>Здесь нажми <b>«Перенести данные»</b> и выбери сразу все сохранённые файлы.</li>
+      <li>Проверь, что всё на месте, и только потом удаляй старые иконки.</li>
+    </ol>
+    <button class="btn primary" data-act="import">📥 Перенести данные</button>
+    <div class="group">Резервная копия всего «Вайба»</div>
+    <p>Один файл со всеми разделами. Сохраняй в iCloud раз в неделю.</p>
+    <button class="btn" data-act="export">💾 Сохранить копию всего</button>
+    <button class="btn" data-act="import">📂 Восстановить из файла</button>
+    <div class="group">iPhone и компьютер</div>
+    <p>Данные на каждом устройстве свои. Чтобы перенести: на одном устройстве «Сохранить копию всего» в iCloud Drive → на другом «Восстановить из файла». Восстановление заменяет данные, поэтому переноси в одну сторону — с того устройства, где данные свежее.</p>
+    <p><b style="color:var(--text)">Установить на Mac:</b> открой ссылку на «Вайб» в Safari → меню «Файл» → «Добавить в Dock». В Chrome: ⋮ → «Сохранить и поделиться» → «Установить страницу как приложение». Переключение разделов: ⌘1–⌘6.</p>
+    <button class="btn" data-act="close">Закрыть</button>
+    <p style="font-size:12px;text-align:center;margin-top:12px">Вайб · версия 3</p>`);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if(!t) return;
+  switch(t.dataset.act){
+    case 'menu': menu(); break;
+    case 'import': closeSheet(); document.getElementById('fileInput').click(); break;
+    case 'export': exportAll(); break;
+    case 'bg': if(e.target===t) closeSheet(); break;
+    case 'close': closeSheet(); break;
+  }
+});
+let toastTimer = null;
+function toast(m){ const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1800); }
+
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') render(); });
+window.addEventListener('pageshow', render);   // вернулись кнопкой «назад» — обновить сводку
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+render();
+</script>
+<script src="tabbar.js"></script>
+</body>
+</html>

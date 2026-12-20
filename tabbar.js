@@ -27,8 +27,9 @@
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   const nav = document.createElement('nav');
   nav.className = 'vb-tabbar';
+  const jp = !!(window.Vaib && Vaib.settings().iconStyle && Vaib.settings().iconStyle !== 'emoji');
   nav.innerHTML = `<div class="brand">Вайб</div>` + order.map(([p, icon, title], i) =>
-    `<a href="${base + p}" class="${rel === p ? 'on' : ''}"><span class="i">${icon}</span><span class="t">${title}</span><span class="k">${isMac ? '⌘' : 'Ctrl+'}${i+1}</span></a>`
+    `<a href="${base + p}" class="${rel === p ? 'on' : ''}"><span class="i${jp ? ' jp' : ''}" data-p="${p}" data-e="${icon}">${window.Vaib ? Vaib.tabIcon(p, icon) : icon}</span><span class="t">${title}</span><span class="k">${isMac ? '⌘' : 'Ctrl+'}${i+1}</span></a>`
   ).join('');
   document.body.appendChild(nav);
   const root = document.documentElement;

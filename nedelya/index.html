@@ -177,6 +177,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .rk button{padding:8px 12px;border-radius:18px;background:var(--field);font-size:15px;font-weight:600}
 .rk button.on{background:var(--accent);color:#fff}
 .link-btn{color:var(--accent);font-weight:600;font-size:15px;padding:4px 2px}
+.list-tools{display:flex;gap:18px;flex-wrap:wrap}
 .sets-btn{display:block;margin:8px 2px 0;color:var(--temp);font-weight:700;font-size:15px}
 .ssec{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;margin:12px 2px 2px}
 select.field{-webkit-appearance:none;appearance:none}
@@ -218,9 +219,11 @@ const SECS = {
   temp: {title:'Список на день', ph:'Добавить в список',         color:'var(--temp)'}
 };
 const SEC_KEYS = ['req','once','temp'];
-const CATS = ['Напитки','Алкоголь','Пиво','Бакалея','Крупы','Морозилка','Бытовая','Остальное'];
-const OTHER = 'Остальное';
+const DEF_CATS = ['Напитки','Алкоголь','Пиво','Бакалея','Крупы','Морозилка','Бытовая','Остальное'];
+// Разделы списка меняет сам пользователь (✏️ Разделы); OTHER — раздел, куда уходит всё из удалённых
+let CATS = DEF_CATS.slice(), OTHER = 'Остальное';
 const normCat = c => CATS.includes(c) ? c : OTHER;
+function syncCats(){ CATS = state.cats; OTHER = state.other; }
 const HISTORY_DAYS = 120;
 const pad = n => String(n).padStart(2,'0');
 const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -239,7 +242,7 @@ const fmtDate = d => `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`;
 /* ============ Данные ============ */
 function emptyState(){
   const w = () => ({0:[],1:[],2:[],3:[],4:[],5:[],6:[]});
-  return {version:3, req:w(), once:w(), temp:w(), order:[], lastDate:null, history:{}, rules:[], gen:{}, sets:[]};
+  return {version:3, req:w(), once:w(), temp:w(), order:[], lastDate:null, history:{}, rules:[], gen:{}, sets:[], cats: DEF_CATS.slice(), other:'Остальное'};
 }
 function normItems(arr, withCat){
   return (Array.isArray(arr) ? arr : []).filter(x => x && typeof x.text==='string' && x.text.trim())
@@ -256,6 +259,13 @@ function normItems(arr, withCat){
 function normalize(s){
   if(!s || typeof s!=='object') throw new Error('bad');
   const out = emptyState();
+  if(Array.isArray(s.cats)){
+    const seen = new Set(), cats = [];
+    for(const c of s.cats){ if(typeof c!=='string') continue; const v = c.trim().slice(0,40); if(v && !seen.has(v.toLowerCase())){ seen.add(v.toLowerCase()); cats.push(v); } }
+    if(cats.length){ out.cats = cats; out.other = cats.includes(s.other) ? s.other : (cats.includes('Остальное') ? 'Остальное' : null); }
+    if(!out.other){ out.other = 'Остальное'; out.cats.push('Остальное'); }
+  }
+  CATS = out.cats; OTHER = out.other;
   for(const sec of SEC_KEYS){
     if(!s[sec] || typeof s[sec]!=='object') continue;
     for(let d=0; d<7; d++) out[sec][d] = normItems(s[sec][d], sec==='temp');
@@ -286,6 +296,7 @@ function load(){
   catch(e){ try { localStorage.setItem(KEY+'-broken-'+Date.now(), raw); } catch(_){} return emptyState(); }
 }
 let state = load();
+syncCats();
 let ui = (() => { try { const u = JSON.parse(localStorage.getItem(UI_KEY)) || {}; return {open: u.open||{}, days: u.days||{}, orderClosed: !!u.orderClosed}; } catch(e){ return {open:{}, days:{}, orderClosed:false}; } })();
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast('Не удалось сохранить'); } }
 function saveUi(){ try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch(e){} }
@@ -305,13 +316,13 @@ function commit(mutate){
 function undo(){
   if(!undoStack.length) return;
   redoStack.push(JSON.stringify(state));
-  state = JSON.parse(undoStack.pop());
+  state = JSON.parse(undoStack.pop()); syncCats();
   save(); renderAll(); updateUndo(); toast('Отменено');
 }
 function redo(){
   if(!redoStack.length) return;
   undoStack.push(JSON.stringify(state));
-  state = JSON.parse(redoStack.pop());
+  state = JSON.parse(redoStack.pop()); syncCats();
   save(); renderAll(); updateUndo(); toast('Повторено');
 }
 function updateUndo(){
@@ -445,9 +456,9 @@ function dayHtml(w, date, offset){
         <span class="chev">›</span>${SECS.temp.title}<span class="count" id="c-${w}"></span>
         <small>${offset===0 ? 'очистится в полночь' : 'очистится после ' + DAYS_GEN[w]}</small></button>
       <div class="temp-body ${open?'':'hidden'}">${CATS.map((c,ci) => `<div class="cat">
-        <div class="cat-head">${c}<span id="cc-${w}-${ci}"></span></div>
+        <div class="cat-head">${esc(c)}<span id="cc-${w}-${ci}"></span></div>
         <ul class="items" id="l-${w}-temp-${ci}"></ul>${addHtml(w,'temp',ci)}</div>`).join('')}
-        <button class="sets-btn" data-act="sets" data-day="${w}">📦 Наборы покупок</button>
+        <div class="list-tools"><button class="sets-btn" data-act="sets" data-day="${w}">📦 Наборы покупок</button><button class="sets-btn" data-act="cats" data-day="${w}">✏️ Разделы</button></div>
         <p class="sum" style="margin:6px 2px 8px">Что не отмечено к концу дня — переедет в 🛒 «Нужно заказать».</p></div>
     </div>
   </section>`;
@@ -482,7 +493,7 @@ function renderOrder(){
       <span class="count">${left}</span><span class="dchev">›</span></button>
     ${closed ? '' : `<div class="hint">Отмеченное (заказанное) исчезнет в полночь.</div>` +
       CATS.map((c,ci) => state.order.some(x => normCat(x.cat)===c)
-        ? `<div class="cat"><div class="cat-head">${c}<span>${catList('order','o',c).filter(x=>!x.done).length || ''}</span></div>
+        ? `<div class="cat"><div class="cat-head">${esc(c)}<span>${catList('order','o',c).filter(x=>!x.done).length || ''}</span></div>
            <ul class="items" id="l-o-order-${ci}"></ul></div>` : '').join('')}
   </div>`;
   if(!closed) CATS.forEach((c,ci) => {
@@ -760,10 +771,10 @@ function dragEnd(){
   renderList(sw0, ss, sameList); renderList(tw, tsec, sameList); renderMeta();
   if(tw!=='o' && tsec!=='order' && !document.querySelector(`[id^="l-${tw}-${tsec}"]`)) renderAll();
   if(!sameList){
-    const where = (tcat && tw===sw0 && tsec===ss) ? `в раздел «${tcat}»`
+    const where = (tcat && tw===sw0 && tsec===ss) ? `в раздел «${esc(tcat)}»`
       : tsec==='order' ? '🛒 в «Нужно заказать»'
       : tw!==sw0 ? `на ${DAYS_ACC[tw]}`
-      : tcat ? `в раздел «${tcat}»` : `в «${SECS[tsec].title.toLowerCase()}»`;
+      : tcat ? `в раздел «${esc(tcat)}»` : `в «${SECS[tsec].title.toLowerCase()}»`;
     toast(`Перенесено ${where}`, 'Отменить', undo);
   }
 }
@@ -845,6 +856,11 @@ document.addEventListener('click', e => {
     case 'rule-add': addRule(); break;
     case 'rule-del': delRule(t.dataset.id); break;
     case 'sets': setsSheet(+t.dataset.day); break;
+    case 'cats': catsSheet(+t.dataset.day); break;
+    case 'cat-add': catAdd(); break;
+    case 'cat-up': case 'cat-down': catMove(+t.dataset.i, a==='cat-up' ? -1 : 1); break;
+    case 'cat-ren': catRename(+t.dataset.i); break;
+    case 'cat-del': catDelete(+t.dataset.i); break;
     case 'set-apply': applySet(t.dataset.id, +t.dataset.day); break;
     case 'set-from': setFromList(+t.dataset.day); break;
     case 'set-new': { const n = prompt('Название набора', 'Еженедельный закуп'); if(n && n.trim()){ const st = {id: uid(), name: n.trim().slice(0,60), items: []}; commit(() => state.sets.push(st)); setEditSheet(st.id); } break; }
@@ -965,6 +981,61 @@ function delRule(id){
   rulesSheet(); renderAll();
 }
 
+/* ============ Разделы списка ============ */
+function catItems(fn){   // все покупки и позиции наборов, у которых есть раздел
+  for(let w=0; w<7; w++) state.temp[w].forEach(fn);
+  state.order.forEach(fn);
+  for(const st of state.sets) st.items.forEach(fn);
+}
+function catCount(c){ let n = 0; for(let w=0; w<7; w++) n += state.temp[w].filter(x => x.cat===c).length; return n + state.order.filter(x => x.cat===c).length; }
+const catExists = (v, except) => CATS.some(c => c!==except && c.toLowerCase()===v.toLowerCase());
+function catsSheet(w){
+  openSheet(`<h2>✏️ Разделы списка</h2>
+    <p>Общие для всех дней, «🛒 Нужно заказать» и наборов покупок.</p>
+    ${CATS.map((c,i) => { const n = catCount(c); return `<div class="rule"><span>${esc(c)}<small>${c===OTHER ? 'сюда переезжает всё из удалённых разделов' : n ? n + ' ' + plural(n,'покупка','покупки','покупок') : 'пусто'}</small></span>
+      <button class="x" data-act="cat-up" data-i="${i}" aria-label="Выше" ${i===0 ? 'style="visibility:hidden"' : ''}>↑</button>
+      <button class="x" data-act="cat-down" data-i="${i}" aria-label="Ниже" ${i===CATS.length-1 ? 'style="visibility:hidden"' : ''}>↓</button>
+      <button class="x" data-act="cat-ren" data-i="${i}" aria-label="Переименовать">✎</button>
+      ${c===OTHER ? '<span class="x" style="visibility:hidden"></span>' : `<button class="x" data-act="cat-del" data-i="${i}" aria-label="Удалить" style="color:var(--danger)">×</button>`}</div>`; }).join('')}
+    <div class="lbl">Новый раздел</div>
+    <input class="field" id="catNew" maxlength="40" placeholder="Например: Овощи" autocomplete="off" enterkeyhint="done">
+    <button class="btn primary" data-act="cat-add">Добавить раздел</button>
+    <button class="btn" data-act="sheet-close">Готово</button>`);
+  catsDay = w;
+  document.getElementById('catNew').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); catAdd(); } });
+}
+let catsDay = 0;
+function catsChanged(keepFocus){ syncCats(); catsSheet(catsDay); renderAll();
+  if(keepFocus){ const i = document.getElementById('catNew'); try { i.focus({preventScroll:true}); } catch(_){} } }
+function catAdd(){
+  const inp = document.getElementById('catNew'); if(!inp) return;
+  const v = inp.value.trim().slice(0,40); if(!v) return;
+  if(catExists(v)){ toast(`Раздел «${v}» уже есть`); return; }
+  if(CATS.length >= 30){ toast('Больше 30 разделов нельзя'); return; }
+  commit(() => { const oi = state.cats.indexOf(state.other); if(oi===state.cats.length-1) state.cats.splice(oi, 0, v); else state.cats.push(v); });
+  catsChanged(true); toast(`Раздел «${v}» добавлен`);
+}
+function catMove(i, d){
+  const j = i + d; if(j<0 || j>=CATS.length) return;
+  commit(() => { const c = state.cats; [c[i], c[j]] = [c[j], c[i]]; });
+  catsChanged();
+}
+function catRename(i){
+  const old = CATS[i]; if(old===undefined) return;
+  const n = prompt('Новое название раздела', old); if(n===null) return;
+  const v = n.trim().slice(0,40); if(!v || v===old) return;
+  if(catExists(v, old)){ toast(`Раздел «${v}» уже есть`); return; }
+  commit(() => { state.cats[i] = v; if(state.other===old) state.other = v; catItems(x => { if(x.cat===old) x.cat = v; }); });
+  catsChanged();
+}
+function catDelete(i){
+  const c = CATS[i]; if(c===undefined || c===OTHER) return;
+  const n = catCount(c);
+  if(!confirm(n ? `Удалить раздел «${c}»? ${n} ${plural(n,'покупка переедет','покупки переедут','покупок переедут')} в «${OTHER}».` : `Удалить раздел «${c}»?`)) return;
+  commit(() => { state.cats.splice(i, 1); catItems(x => { if(x.cat===c) x.cat = state.other; }); });
+  catsChanged(); toast(`Раздел «${c}» удалён`, 'Отменить', () => { closeSheet(); undo(); });
+}
+
 /* ============ Наборы покупок ============ */
 let setEd = null;   // {id, day}
 const setById = id => state.sets.find(x => x.id===id);
@@ -1000,13 +1071,13 @@ function setFromList(w){
 function setEditSheet(id){
   const st = setById(id); if(!st) return;
   setEd = {id, day: setEd ? setEd.day : wdi(today())};
-  const groups = CATS.map(c => { const its = st.items.map((x,i) => [x,i]).filter(([x]) => x.cat===c); return its.length ? `<div class="ssec">${c}</div>` +
+  const groups = CATS.map(c => { const its = st.items.map((x,i) => [x,i]).filter(([x]) => x.cat===c); return its.length ? `<div class="ssec">${esc(c)}</div>` +
     its.map(([x,i]) => `<div class="rule"><span>${esc(x.text)}</span><button class="x" data-act="set-item-del" data-i="${i}" aria-label="Убрать">×</button></div>`).join('') : ''; }).join('');
   openSheet(`<h2>📦 ${esc(st.name)}</h2>
     ${groups || '<p>Набор пустой — добавь позиции ниже.</p>'}
     <div class="lbl">Добавить позицию</div>
     <input class="field" id="sText" maxlength="300" placeholder="Например: уголь" autocomplete="off" enterkeyhint="done">
-    <select class="field" id="sCat">${CATS.map(c => `<option${c===OTHER?' selected':''}>${c}</option>`).join('')}</select>
+    <select class="field" id="sCat">${CATS.map(c => `<option value="${esc(c)}"${c===OTHER?' selected':''}>${esc(c)}</option>`).join('')}</select>
     <button class="btn primary" data-act="set-item-add">Добавить в набор</button>
     <button class="btn" data-act="set-rename">✎ Переименовать</button>
     <button class="btn red" data-act="set-del">🗑 Удалить набор</button>
@@ -1118,7 +1189,7 @@ function menuSheet(){
     <ul>
       <li><b style="color:var(--req)">Обязательные</b> — повторяются каждую неделю. Когда день прошёл, галочки снимаются сами (отметки сохраняются в истории).</li>
       <li><b style="color:var(--once)">Разовые</b> — когда день прошёл, выполненные удаляются, а невыполненные переезжают на сегодня.</li>
-      <li><b style="color:var(--temp)">Список на день</b> — по разделам (Напитки, Пиво, Бакалея…). Когда день прошёл, отмеченное удаляется, а неотмеченное переезжает в <b style="color:var(--danger)">🛒 Нужно заказать</b> — в тот же раздел.</li>
+      <li><b style="color:var(--temp)">Список на день</b> — по разделам (Напитки, Пиво, Бакалея…; свои разделы — кнопка «✏️ Разделы»). Когда день прошёл, отмеченное удаляется, а неотмеченное переезжает в <b style="color:var(--danger)">🛒 Нужно заказать</b> — в тот же раздел.</li>
       <li><b style="color:var(--danger)">Нужно заказать</b> — отметьте заказанное, и оно исчезнет в полночь.</li>
       <li>Нажмите на текст или смахните дело вправо, чтобы исправить его или добавить заметку.</li>
       <li>Смахните влево, чтобы удалить. Удерживайте и тяните, чтобы переставить — можно в другой список или на другой день.</li>
@@ -1133,7 +1204,7 @@ function menuSheet(){
     <button class="btn primary" data-act="export">💾 Сохранить копию</button>
     <button class="btn" data-act="import">📂 Загрузить из файла</button>
     <button class="btn" data-act="sheet-close">Закрыть</button>
-    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 10</p>`);
+    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 11</p>`);
 }
 async function exportData(){
   const json = JSON.stringify(state, null, 2), name = `nedelya-${dkey(today())}.json`;
@@ -1153,7 +1224,8 @@ document.getElementById('importInput').addEventListener('change', async e => {
   if(!f) return;
   let data;
   try { data = normalize(JSON.parse(await f.text())); }
-  catch(err){ toast('Это не файл резервной копии'); return; }
+  catch(err){ syncCats(); toast('Это не файл резервной копии'); return; }
+  syncCats();   // normalize() временно ставит разделы из файла
   pendingImport = data;
   const n = SEC_KEYS.reduce((s,sec) => s + Object.values(data[sec]).reduce((a,arr) => a + arr.length, 0), 0);
   openSheet(`<h2>Загрузить из файла</h2>
@@ -1166,6 +1238,8 @@ document.getElementById('importInput').addEventListener('change', async e => {
 function importMerge(data){
   let added = 0;
   commit(() => {
+    for(const c of data.cats) if(!state.cats.some(x => x.toLowerCase()===c.toLowerCase())) state.cats.splice(Math.max(0, state.cats.indexOf(state.other)), 0, c);
+    syncCats();
     for(const sec of SEC_KEYS) for(let d=0; d<7; d++){
       const have = new Set(state[sec][d].map(x => x.text.trim().toLowerCase()));
       for(const it of data[sec][d]){
@@ -1193,7 +1267,7 @@ function importMerge(data){
 }
 function importReplace(data){
   const keepDate = state.lastDate;
-  commit(() => { state = data; state.lastDate = keepDate; });
+  commit(() => { state = data; state.lastDate = keepDate; }); syncCats();
 }
 
 /* ============ Сообщения ============ */

@@ -15,6 +15,11 @@ const SYNC_APPS = Object.keys(KEYS);
 const KEY_APP = Object.fromEntries(Object.entries(KEYS).map(([a,k]) => [k,a]));
 const NAMES = {habits:'Привычки', nedelya:'Неделя', celi:'Цели', nishi:'Ниши', resheniya:'Решения', journal:'Дневник дня'};
 const CATS = ['Напитки','Алкоголь','Пиво','Бакалея','Крупы','Морозилка','Бытовая','Остальное'];
+// разделы списка покупок — их можно менять в «Неделе» (✏️ Разделы)
+function listCats(){
+  try { const n = JSON.parse(localStorage.getItem('nedelya-v1')); if(n && Array.isArray(n.cats) && n.cats.length){ listCats.other = n.cats.includes(n.other) ? n.other : n.cats[n.cats.length-1]; return n.cats; } } catch(e){}
+  listCats.other = 'Остальное'; return CATS;
+}
 const DAYS_SHORT = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 
@@ -57,13 +62,81 @@ addEventListener('pageshow', e => { if(e.persisted && !IN_FRAME) reloadPage(); }
 
 /* ================= Настройки ================= */
 const SET_KEY = 'vaib-settings';
-const DEFAULT_SETTINGS = {theme:'auto', accent:'#0A84FF', icon:'1', tabs:null, hidden:[], morning:'12:00', evening:'19:00',
+const DEFAULT_SETTINGS = {theme:'auto', accent:'#0A84FF', icon:'1', tabs:null, hidden:[], bg:'none', iconStyle:'emoji', morning:'12:00', evening:'19:00',
   reminders:[{on:true, t:'09:00', text:'План дня в «Вайбе»', day:''}, {on:true, t:'21:00', text:'Отметь привычки', day:''}, {on:true, t:'18:00', text:'Обзор недели', day:'SU'}],
   backupAt:null};
 function settings(){ let s = {}; try { s = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch(e){} return Object.assign({}, DEFAULT_SETTINGS, s); }
 function saveSettings(s){ try { localStorage.setItem(SET_KEY, JSON.stringify(s)); } catch(e){} }
 const ACCENTS = [['#0A84FF','Синий'],['#5E5CE6','Индиго'],['#AF52DE','Фиолетовый'],['#FF2D55','Розовый'],['#FF9500','Оранжевый'],['#34C759','Зелёный'],['#00A3A3','Бирюзовый'],['#8E8E93','Графит']];
 const ICONS = [['1','Тёмная'],['2','Светлая'],['3','Галочка'],['4','Закат']];
+
+/* ================= Японские фоны ================= */
+// у каждого фона есть светлый и тёмный вид — он сам подстраивается под тему
+const BGS = [['none','Без фона'],['washi','Васи'],['seigaiha','Волны'],['sakura','Сакура'],['matcha','Маття'],['aizome','Индиго'],
+  ['sun','Солнце'],['sumie','Горы'],['shoji','Сёдзи'],['bamboo','Бамбук'],['moon','Луна']];
+const svgUrl = x => `url("data:image/svg+xml,${encodeURIComponent(x)}")`;
+const SVGNS = "xmlns='http://www.w3.org/2000/svg'";
+const noise = (rgb, a) => svgUrl(`<svg ${SVGNS} width='180' height='180'><filter id='n'><feTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} 0 0 0 ${a} 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`);
+const waves = (bg, st, k) => { const c = (x,y) => [19,13,7].map(r => `<circle cx='${x*k}' cy='${y*k}' r='${r*k}'/>`).join('');
+  return svgUrl(`<svg ${SVGNS} width='${40*k}' height='${20*k}'><g fill='${bg}' stroke='${st}' stroke-width='${1.2*Math.sqrt(k)}'>${c(0,10)}${c(40,10)}${c(20,20)}</g></svg>`); };
+const petals = col => svgUrl(`<svg ${SVGNS} width='90' height='90'><g fill='${col}'><ellipse cx='14' cy='16' rx='5' ry='3' transform='rotate(30 14 16)'/><ellipse cx='62' cy='34' rx='4' ry='2.5' transform='rotate(-20 62 34)'/><ellipse cx='34' cy='70' rx='5' ry='3' transform='rotate(70 34 70)'/><ellipse cx='80' cy='80' rx='3' ry='2' transform='rotate(10 80 80)'/><ellipse cx='40' cy='40' rx='2.5' ry='1.6' transform='rotate(50 40 40)'/></g></svg>`);
+const mountains = (a, b) => svgUrl(`<svg ${SVGNS} viewBox='0 0 200 80'><path d='M0 60 L40 30 L70 50 L110 15 L150 45 L200 25 V80 H0Z' fill='${a}'/><path d='M0 70 L50 48 L90 64 L140 40 L200 60 V80 H0Z' fill='${b}'/></svg>`);
+const bamboo = (a, b) => svgUrl(`<svg ${SVGNS} width='70' height='140'><g fill='${a}'><rect x='12' y='0' width='8' height='140' rx='3'/><rect x='48' y='0' width='5' height='140' rx='2'/></g><g fill='${b}'><rect x='11' y='46' width='10' height='3' rx='1.5'/><rect x='47' y='104' width='7' height='3' rx='1.5'/><path d='M20 48 q14 -10 26 -6 q-14 6 -26 6z'/></g></svg>`);
+function bgDef(id, dark){
+  const L = !dark;
+  switch(id){
+    case 'washi':    return L ? {c:'#F3ECDD', pat: noise([.45,.38,.28], .13)} : {c:'#1E1A15', pat: noise([.9,.85,.75], .06)};
+    case 'seigaiha': return L ? {c:'#EAF0F6', pat: waves('#EAF0F6','#C3D3E6',1)} : {c:'#111A2B', pat: waves('#111A2B','#22314F',1)};
+    case 'sakura':   return L ? {c:'#FBEFF1', pat: petals('#F1BFCB')} : {c:'#22151B', pat: petals('#5A2E3D')};
+    case 'matcha':   return L ? {c:'#E3EBD3', pat: noise([.3,.4,.2], .08)} : {c:'#161F14', pat: noise([.6,.8,.5], .05)};
+    case 'aizome':   return L ? {c:'#DCE3F2', pat: waves('#DCE3F2','#B5C3E2',2)} : {c:'#1C2A4A', pat: waves('#1C2A4A','#2F4471',2)};
+    case 'sun':      return L ? {c:'#F6EFE3', pat: `radial-gradient(circle at right -18px top 118px, #D9503A 0 78px, transparent 79px)`}
+                              : {c:'#1B1714', pat: `radial-gradient(circle at right -18px top 118px, #A63A2B 0 78px, transparent 79px)`};
+    case 'sumie':    return L ? {c:'#EEEDE9', pat: `${mountains('#D3D2CC','#B4B3AD')} bottom/100% auto no-repeat`}
+                              : {c:'#15171B', pat: `${mountains('#20232A','#2B2F37')} bottom/100% auto no-repeat`};
+    case 'shoji':    { const ln = L ? 'rgba(140,105,70,.26)' : 'rgba(210,180,140,.10)';
+                       return {c: L ? '#F5ECDC' : '#1D1915', pat: `repeating-linear-gradient(90deg,transparent 0 46px,${ln} 46px 48px),repeating-linear-gradient(0deg,transparent 0 62px,${ln} 62px 64px)`}; }
+    case 'bamboo':   return L ? {c:'#EDF3E6', pat: bamboo('#D2E2C2','#B5CE9E')} : {c:'#111811', pat: bamboo('#1C2A1B','#28402A')};
+    case 'moon':     return L ? {c:'#EEF0F6', pat: `radial-gradient(circle at right 48px top 138px, #FFF6D8 0 30px, rgba(255,240,200,.35) 31px 46px, transparent 47px), ${mountains('#DCE0EA','#C9CEDC')} bottom/100% auto no-repeat`}
+                              : {c:'#151A2C', pat: `radial-gradient(circle at right 48px top 138px, #F3E7C4 0 30px, rgba(243,231,196,.08) 31px 46px, transparent 47px), ${mountains('#1D2338','#252C45')} bottom/100% auto no-repeat`};
+  }
+  return null;
+}
+
+/* ================= Японские значки ================= */
+const ICON_STYLES = [['emoji','Смайлики'],['hanko','Печать'],['enso','Энсо'],['kamon','Герб'],['kanji','Иероглиф'],['sumi','Тушь']];
+const sv = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const SV = {
+  sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+  flame: sv('<path d="M12 3c.8 3.2 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.3 1.2-3.6 2.3-4.6.1 2 1 3 2.2 3.3C12.4 8.6 11 6.2 12 3z"/>'),
+  cal: sv('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2"/>'),
+  target: sv('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
+  compass: sv('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
+  scale: sv('<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>'),
+  torii: sv('<path d="M3 5.5c6 1.3 12 1.3 18 0M5 9h14M7 6.5V20M17 6.5V20M12 6.8V9"/>'),
+  sprout: sv('<path d="M12 20v-8M12 12c0-4-3-6.5-7-6.5 0 4 3 6.5 7 6.5zM12 10c0-3 2.3-5.5 6.5-5.5 0 3.3-2.3 5.5-6.5 5.5z"/>'),
+  mountain: sv('<path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.5 6 8z"/>')
+};
+// раздел → [иероглиф, значок для «Герба», значок для «Туши»]
+const TAB_JP = {'':['今',SV.sun,SV.torii], 'habits/':['習',SV.flame,SV.sprout], 'nedelya/':['週',SV.cal,SV.cal],
+  'celi/':['的',SV.target,SV.mountain], 'nishi/':['探',SV.compass,SV.compass], 'resheniya/':['決',SV.scale,SV.scale]};
+function tabIcon(path, emoji, style){
+  style = style || settings().iconStyle;
+  const j = TAB_JP[path];
+  if(!j || !ICON_STYLES.some(x => x[0] === style) || style === 'emoji') return emoji;
+  if(style === 'hanko') return `<span class="jpi hanko">${j[0]}</span>`;
+  if(style === 'enso')  return `<span class="jpi enso"><b>${j[0]}</b></span>`;
+  if(style === 'kamon') return `<span class="jpi kamon">${j[1]}</span>`;
+  if(style === 'kanji') return `<span class="jpi kanji">${j[0]}</span>`;
+  return `<span class="jpi sumi">${j[2]}</span>`;
+}
+function refreshTabIcons(){
+  const st = settings().iconStyle;
+  document.querySelectorAll('.vb-tabbar a .i[data-p]').forEach(el => {
+    el.innerHTML = tabIcon(el.dataset.p, el.dataset.e, st);
+    el.classList.toggle('jp', st !== 'emoji');
+  });
+}
 
 const origMedia = new WeakMap();
 function applyTheme(){
@@ -87,6 +160,17 @@ function applyTheme(){
   st.textContent = `:root:root{--accent:${s.accent};--today:${s.accent};--vb-accent:${s.accent}}
     .vb-tabbar a.on{color:${s.accent}!important}
     @media (min-width:900px){.vb-tabbar a.on{background:color-mix(in srgb,${s.accent} 16%,transparent)!important}}`;
+  // японский фон
+  const bg = bgDef(s.bg, dark);
+  document.documentElement.classList.toggle('vb-bg', !!bg);
+  if(bg){
+    st.textContent += `:root:root{--bg:${bg.c};--vb-bg:${bg.c}}
+      html.vb-bg{background:${bg.c}!important}
+      html.vb-bg body{background:transparent!important}
+      html.vb-bg body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:${bg.pat}}
+      html.vb-bg .screen{background:${bg.pat};background-color:${bg.c}}`;
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', bg.c));
+  }
   const ic = `${BASE}icon-${s.icon === '1' ? '' : s.icon + '-'}180.png`;
   document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l => l.setAttribute('href', ic));
 }
@@ -100,6 +184,24 @@ css.textContent = `
   background:var(--vb-accent);color:#fff;font:400 34px/54px -apple-system,sans-serif;text-align:center;border:0;cursor:pointer;
   box-shadow:0 6px 18px rgba(0,0,0,.22);-webkit-tap-highlight-color:transparent}
 .vb-fab:active{transform:scale(.94)}
+.jpi{display:inline-grid;place-items:center;box-sizing:border-box;line-height:1;vertical-align:middle;--jp:#B8362A;
+  font-family:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","Noto Serif JP",serif;font-style:normal}
+.jpi svg{width:100%;height:100%;display:block}
+.jpi.hanko{width:26px;height:26px;border:2px solid var(--jp);border-radius:6px;color:var(--jp);font-size:15px;font-weight:700;opacity:.8}
+.jpi.enso{width:28px;height:28px;border-radius:50%;border-style:solid;border-color:currentColor;border-width:3px 2px 1px 3.5px;transform:rotate(-20deg);font-size:14px}
+.jpi.enso>b{transform:rotate(20deg);font-weight:600}
+.jpi.kamon{width:24px;height:24px;border-radius:50%;background:#2E3F66;color:#fff;padding:5px;outline:1.5px solid #2E3F66;outline-offset:2px}
+.jpi.kanji{font-size:22px;height:26px;font-weight:600}
+.jpi.sumi{width:25px;height:25px}
+.jpi.sumi svg{stroke-width:2.1}
+html.vb-dark .jpi.kamon{background:#4A5F94;outline-color:#4A5F94}
+html.vb-dark .jpi.enso{border-color:#C9C9D1}
+a.on .jpi.hanko,.jpi.hanko.on{background:var(--jp);color:#fff;opacity:1}
+a.on .jpi.enso,.jpi.enso.on{border-color:var(--jp)}
+a.on .jpi.kamon,.jpi.kamon.on{background:var(--jp);outline-color:var(--jp)}
+a.on .jpi.kanji,a.on .jpi.sumi,.jpi.kanji.on,.jpi.sumi.on{color:var(--jp)}
+.vb-tabbar .i.jp{filter:none!important;opacity:1!important;height:28px;display:flex;align-items:center;justify-content:center}
+@media (min-width:900px){.vb-tabbar .i.jp{width:28px;height:28px;transform:scale(.86)}}
 html.vb-has-tabbar body{padding-bottom:calc(env(safe-area-inset-bottom) + 132px)!important}
 .vb-bd{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:flex;align-items:flex-end;justify-content:center;animation:vbfade .2s}
 @keyframes vbfade{from{opacity:0}}
@@ -321,7 +423,7 @@ function quickStep(kind, text){
   let html = '';
   if(kind === 'task') html = `<h2>📋 Дело на какой день?</h2>${title}${dayChips(0,'day')}<button class="vb-btn pr" data-q="save">Добавить</button>`;
   else if(kind === 'buy') html = `<h2>🛒 Покупка</h2>${title}<div class="vb-lbl">День</div>${dayChips(0,'day')}<div class="vb-lbl">Раздел</div>
-      <div class="vb-chips" data-name="cat">${CATS.map(c => `<button class="vb-chip ${c==='Остальное'?'on':''}" data-v="${c}">${c}</button>`).join('')}</div>
+      <div class="vb-chips" data-name="cat">${listCats().map(c => `<button class="vb-chip ${c===listCats.other?'on':''}" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       <button class="vb-btn pr" data-q="save">Добавить в список</button>`;
   else if(kind === 'goal'){ const c = celiState();
     html = `<h2>🎯 Новая цель</h2>${title}<div class="vb-lbl">Значимость</div>
@@ -347,7 +449,7 @@ async function quickSave(kind, text, sh){
     await ensureNedelya();
     const s = nedelyaState(), dk = chipVal(sh,'day') || dkey(today()), w = wdi(parseKey(dk));
     if(kind === 'task') s.once[w].push({id: uid('i'), text, done:false});
-    else s.temp[w].push({id: uid('i'), text, done:false, cat: chipVal(sh,'cat') || 'Остальное'});
+    else s.temp[w].push({id: uid('i'), text, done:false, cat: chipVal(sh,'cat') || (listCats(), listCats.other)});
     write('nedelya', s); closeSheet();
     toast(kind === 'task' ? '📋 Добавлено в «Неделю»' : '🛒 Добавлено в список на день');
     touched('nedelya');
@@ -592,7 +694,7 @@ function param(name){ return new URLSearchParams(location.search).get(name); }
 function clearParams(){ try { history.replaceState(null, '', location.pathname); } catch(e){} }
 
 window.Vaib = {BASE, PAGE, KEYS, NAMES, CATS, read, write, dkey, parseKey, today, addDays, wdi, uid, esc,
-  settings, saveSettings, applyTheme, ACCENTS, ICONS, openSheet, closeSheet, toast, go,
+  settings, saveSettings, applyTheme, ACCENTS, ICONS, BGS, bgDef, ICON_STYLES, tabIcon, refreshTabIcons, openSheet, closeSheet, toast, go,
   ensureNedelya, setGoalAction, planAction, goalOfLink, habitStreak, toggleHabit, toggleNedelya,
   quickAdd, search, sync, connectSync, disconnectSync, syncStatus, downloadIcs, param, clearParams, reloadPage, wireChips, chipVal, dayChips};
 })();

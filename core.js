@@ -62,7 +62,7 @@ addEventListener('pageshow', e => { if(e.persisted && !IN_FRAME) reloadPage(); }
 
 /* ================= Настройки ================= */
 const SET_KEY = 'vaib-settings';
-const DEFAULT_SETTINGS = {theme:'auto', accent:'#0A84FF', icon:'1', tabs:null, hidden:[], bg:'none', iconStyle:'emoji', morning:'12:00', evening:'19:00',
+const DEFAULT_SETTINGS = {theme:'auto', accent:'#0A84FF', icon:'1', tabs:null, hidden:[], bg:'none', cardBg:'auto', iconStyle:'emoji', morning:'12:00', evening:'19:00',
   reminders:[{on:true, t:'09:00', text:'План дня в «Вайбе»', day:''}, {on:true, t:'21:00', text:'Отметь привычки', day:''}, {on:true, t:'18:00', text:'Обзор недели', day:'SU'}],
   backupAt:null};
 function settings(){ let s = {}; try { s = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch(e){} return Object.assign({}, DEFAULT_SETTINGS, s); }
@@ -101,6 +101,15 @@ function bgDef(id, dark){
                               : {c:'#151A2C', pat: `radial-gradient(circle at right 48px top 138px, #F3E7C4 0 30px, rgba(243,231,196,.08) 31px 46px, transparent 47px), ${mountains('#1D2338','#252C45')} bottom/100% auto no-repeat`};
   }
   return null;
+}
+
+/* Цвет карточек с записями: [светлая тема, тёмная тема] */
+const CARD_TONES = {washi:['#FCF4DF','#302A20'], seigaiha:['#D9E7F6','#1D2B45'], sakura:['#FCDCE4','#3B222D'], matcha:['#F3F8DF','#26351F'],
+  aizome:['#CFDAF2','#23345B'], sun:['#FBE0D2','#3A241D'], sumie:['#DFDED8','#262A31'], shoji:['#FFF7E2','#322A20'], bamboo:['#D9EBC8','#1F3120'], moon:['#DBE1F4','#262E4D']};
+// какой цвет у карточек сейчас: «в тон фону», «обычные» или выбранный отдельно; null — обычные
+function cardTone(s, dark){
+  const id = s.cardBg === 'auto' || !s.cardBg ? s.bg : s.cardBg;
+  return CARD_TONES[id] ? CARD_TONES[id][dark ? 1 : 0] : null;
 }
 
 /* ================= Японские значки ================= */
@@ -171,6 +180,16 @@ function applyTheme(){
       html.vb-bg .screen{background:${bg.pat};background-color:${bg.c}}`;
     document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', bg.c));
   }
+  // карточки, окна, поля и нижняя панель
+  const card = cardTone(s, dark);
+  if(card){
+    const mix = p => { const t = dark ? 255 : 40; return '#' + [1,3,5].map(i => Math.round(parseInt(card.slice(i,i+2),16)*(1-p) + t*p).toString(16).padStart(2,'0')).join(''); };
+    const field = mix(.07), line = mix(.13), muted = dark ? '#B6B6C0' : '#57575D';
+    st.textContent += `:root:root{--card:${card};--sheet:${card};--field:${field};--line:${line};--muted:${muted};
+        --vb-card:${card};--vb-field:${field};--vb-line:${line};--vb-muted:${muted}}
+      .vb-tabbar{background:${card}E6!important}
+      .vb-tabbar a:not(.on){color:${muted}}`;
+  }
   const ic = `${BASE}icon-${s.icon === '1' ? '' : s.icon + '-'}180.png`;
   document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l => l.setAttribute('href', ic));
 }
@@ -196,6 +215,7 @@ css.textContent = `
 .jpi.sumi svg{stroke-width:2.1}
 html.vb-dark .jpi.kamon{background:#4A5F94;outline-color:#4A5F94}
 html.vb-dark .jpi.enso{border-color:#C9C9D1}
+html.vb-dark .vb-tabbar a:not(.on) .jpi.hanko{--jp:#EE7A69;opacity:1}
 a.on .jpi.hanko,.jpi.hanko.on{background:var(--jp);color:#fff;opacity:1}
 a.on .jpi.enso,.jpi.enso.on{border-color:var(--jp)}
 a.on .jpi.kamon,.jpi.kamon.on{background:var(--jp);outline-color:var(--jp)}
@@ -694,7 +714,7 @@ function param(name){ return new URLSearchParams(location.search).get(name); }
 function clearParams(){ try { history.replaceState(null, '', location.pathname); } catch(e){} }
 
 window.Vaib = {BASE, PAGE, KEYS, NAMES, CATS, read, write, dkey, parseKey, today, addDays, wdi, uid, esc,
-  settings, saveSettings, applyTheme, ACCENTS, ICONS, BGS, bgDef, ICON_STYLES, tabIcon, refreshTabIcons, openSheet, closeSheet, toast, go,
+  settings, saveSettings, applyTheme, ACCENTS, ICONS, BGS, bgDef, CARD_TONES, ICON_STYLES, tabIcon, refreshTabIcons, openSheet, closeSheet, toast, go,
   ensureNedelya, setGoalAction, planAction, goalOfLink, habitStreak, toggleHabit, toggleNedelya,
   quickAdd, search, sync, connectSync, disconnectSync, syncStatus, downloadIcs, param, clearParams, reloadPage, wireChips, chipVal, dayChips};
 })();

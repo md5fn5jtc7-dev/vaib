@@ -232,7 +232,7 @@ html.vb-has-tabbar body{padding-bottom:calc(env(safe-area-inset-bottom) + 132px)
 .vb-sh .vb-grab{width:38px;height:5px;border-radius:3px;background:var(--vb-line);margin:0 auto 10px}
 .vb-sh h2{font-size:20px;margin:4px 0 12px}
 .vb-sh p{color:var(--vb-muted);font-size:15px;margin:6px 0}
-.vb-sh button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:where(.vb-sh) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 .vb-sh input,.vb-sh textarea,.vb-sh select{-webkit-user-select:text;user-select:text}
 .vb-in{display:block;width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:0;background:var(--vb-field);color:var(--vb-text);outline:none;margin:0 0 8px}
 textarea.vb-in{resize:none;font-size:16px;line-height:1.35}
@@ -243,6 +243,11 @@ textarea.vb-in{resize:none;font-size:16px;line-height:1.35}
 .vb-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vb-dest{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;background:var(--vb-field);font-weight:600;font-size:15px}
 .vb-dest .e{font-size:20px}
+.vb-ch .r{border-left:5px solid var(--bc);background:color-mix(in srgb,var(--bc) 14%,var(--vb-card));border-radius:12px;padding:8px 12px;color:var(--vb-text)}
+.vb-ch small{display:block;font-size:11px;font-weight:700;color:var(--vb-muted);text-transform:uppercase}
+.vb-ch b{font-size:16px;word-break:break-word}
+.vb-ch span{display:block;font-size:13px;opacity:.8;margin-top:2px;white-space:pre-line}
+.vb-ch .ar{font-size:12px;font-weight:600;color:var(--vb-muted);padding:4px 14px}
 .vb-chips{display:flex;flex-wrap:wrap;gap:6px}
 .vb-chip{padding:8px 12px;border-radius:18px;background:var(--vb-field);font-size:15px;font-weight:600}
 .vb-chip.on{background:var(--vb-accent);color:#fff}
@@ -369,6 +374,28 @@ function goalOfLink(link){
   const [gid, aid] = link.split(':'); const c = read('celi');
   const g = c && (c.goals||[]).find(x => x.id === gid);
   return g ? {goal: g, action: (g.actions||[]).find(x => x.id === aid)} : null;
+}
+// Цепочка «зачем»: от цели вверх до цели жизни
+const LEVELS = {strat:'Стратегическая цель', tact:'Тактическая цель', oper:'Операционная цель', proj:'Проект'};
+function goalChain(gid, c){
+  c = c || celiState(); const out = []; let g = c.goals.find(x => x.id === gid), last = null;
+  for(let i=0; g && i<6; i++){ out.push({id:g.id, t:g.title || 'Без названия', l:(g.parent && LEVELS[g.lvl]) || 'Цель', w:g.why || ''}); last = g; if(!g.parent || g.parent === 'life') break; g = c.goals.find(x => x.id === g.parent); }
+  const clr = (last && last.parent && last.clr) || '#8E8E93'; out.forEach(x => x.c = clr);
+  if(last && last.parent) out.push({id:'life', t:(c.life && c.life.title) || 'Цель жизни пока не записана', l:'Цель жизни', w:(c.life && c.life.why) || '', c:'#BF5AF2'});
+  return out;
+}
+function chainHtml(gid, taskText, c){
+  const rows = goalChain(gid, c); if(taskText) rows.unshift({id:'', t:taskText, l:'Задача', w:'', c:rows.length ? rows[0].c : '#8E8E93'});
+  return `<div class="vb-ch">${rows.map((r,i) => `${i ? '<div class="ar">↑ ради чего</div>' : ''}<div class="r" ${r.id ? `data-goal="${r.id}"` : ''} style="--bc:${r.c}"><small>${r.l}</small><b>${esc(r.t)}</b>${taskText && r.w ? `<span>${esc(r.w)}</span>` : ''}</div>`).join('')}</div>`;
+}
+function whySheet(link){
+  const r = goalOfLink(link); if(!r){ toast('Эта цель уже удалена'); return; }
+  const g = r.goal, on = !!g.parent;
+  const sh = openSheet(`<h2>🎯 Зачем я это делаю</h2>${chainHtml(g.id, (r.action && r.action.text) || 'Задача')}
+    ${on ? '' : '<p style="font-size:14px">Цель ещё не на карте. Прикрепи её — и здесь будет видна вся цепочка до цели жизни.</p>'}
+    <button class="vb-btn pr" data-w="map">${on ? 'Показать на карте' : 'Открыть карту целей'}</button><button class="vb-btn" data-w="no">Закрыть</button>`);
+  sh.addEventListener('click', e => { const b = e.target.closest('[data-w],[data-goal]'); if(!b) return;
+    if(b.dataset.w === 'no') closeSheet(); else if(b.dataset.w === 'map') go('celi/?map=' + g.id); else go(b.dataset.goal === 'life' ? 'celi/?map=life' : 'celi/?open=' + b.dataset.goal); });
 }
 // Серия привычки (как в «Привычках»: выходные дни не ломают серию)
 function habitStreak(h, s){
@@ -715,6 +742,6 @@ function clearParams(){ try { history.replaceState(null, '', location.pathname);
 
 window.Vaib = {BASE, PAGE, KEYS, NAMES, CATS, read, write, dkey, parseKey, today, addDays, wdi, uid, esc,
   settings, saveSettings, applyTheme, ACCENTS, ICONS, BGS, bgDef, CARD_TONES, ICON_STYLES, tabIcon, refreshTabIcons, openSheet, closeSheet, toast, go,
-  ensureNedelya, setGoalAction, planAction, goalOfLink, habitStreak, toggleHabit, toggleNedelya,
+  ensureNedelya, setGoalAction, planAction, goalOfLink, goalChain, chainHtml, whySheet, habitStreak, toggleHabit, toggleNedelya,
   quickAdd, search, sync, connectSync, disconnectSync, syncStatus, downloadIcs, param, clearParams, reloadPage, wireChips, chipVal, dayChips};
 })();

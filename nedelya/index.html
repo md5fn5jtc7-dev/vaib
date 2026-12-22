@@ -105,6 +105,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .txt{flex:1;min-width:0;word-break:break-word;padding-top:1px;min-height:24px}
 .item.done .txt{color:var(--muted)}
 .item.done .tt{text-decoration:line-through}
+.moved.why{color:var(--accent);padding:3px 0}
 .moved{display:block;font-size:12px;color:var(--danger);font-weight:500}
 .note{display:block;font-size:13px;color:var(--muted);margin-top:1px}
 .edit-box{flex:1;min-width:0}
@@ -411,7 +412,7 @@ function itemHtml(it, w, sec){
       <button class="cb" data-act="toggle" aria-label="${it.done?'Снять отметку':'Отметить'}">${it.done?'✓':''}</button>
       <span class="txt" data-act="edit"><span class="tt">${esc(it.text)}</span>${
         it.moved!==undefined && sec==='once' ? `<small class="moved">↪ перенесено с ${DAYS_GEN[it.moved]}</small>` : ''}${
-        it.link ? `<small class="moved">🎯 ${esc(goalTitle(it.link))}</small>` : ''}${
+        it.link ? `<small class="moved why" data-act="why" data-link="${esc(it.link)}" role="button">🎯 ${esc(goalTitle(it.link))} · <u>зачем?</u></small>` : ''}${
         it.rule ? `<small class="moved">🔁 повторяющееся</small>` : ''}${
         it.note ? `<small class="note">📝 ${esc(it.note)}</small>` : ''}</span>
     </div></li>`;
@@ -826,6 +827,7 @@ document.addEventListener('click', e => {
   const a = t.dataset.act;
   const li = t.closest('.item');
   switch(a){
+    case 'why': Vaib.whySheet(t.dataset.link); break;
     case 'toggle':
     case 'edit': itemAct(a, li); break;
     case 'uncheck': {
@@ -1204,7 +1206,7 @@ function menuSheet(){
     <button class="btn primary" data-act="export">💾 Сохранить копию</button>
     <button class="btn" data-act="import">📂 Загрузить из файла</button>
     <button class="btn" data-act="sheet-close">Закрыть</button>
-    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 11</p>`);
+    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 12</p>`);
 }
 async function exportData(){
   const json = JSON.stringify(state, null, 2), name = `nedelya-${dkey(today())}.json`;

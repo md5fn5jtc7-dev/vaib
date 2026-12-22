@@ -106,6 +106,7 @@ a{color:inherit;text-decoration:none}
 .pi.done .tx{color:var(--muted);text-decoration:line-through}
 .pi .dot{width:9px;height:9px;border-radius:5px;flex:none}
 .pi .rt{font-size:12px;color:var(--muted);max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi .why-b{font-size:17px;width:30px;height:28px;text-align:center;flex:none}
 .pi .star{font-size:20px;width:30px;text-align:center;flex:none;opacity:.35;filter:grayscale(1)}
 .pi .star.on{opacity:1;filter:none}
 .mbox{background:color-mix(in srgb,var(--accent) 9%,var(--card));border-radius:14px;padding:10px 12px;margin:8px 0}
@@ -353,12 +354,14 @@ function chainInfo(todayPct){
   }
   return {chain: chain + (todayPct >= GOOD ? 1 : 0), todayIn: todayPct >= GOOD};
 }
+// 🎯 — показать, ради какой цели это дело
+function whyBtn(it){ const l = it && (it.link || (/^g:/.test(it.ref||'') ? it.ref.slice(2) : '')); return l ? `<button class="why-b" data-act="why" data-link="${esc(l)}" aria-label="Зачем я это делаю">🎯</button>` : ''; }
 function itemRow(it, star, top){
   const isTop = top.some(x => x.ref===it.ref);
   return `<div class="pi ${it.done?'done':''}">
     <button class="cb ${it.done?'on':''}" data-act="p-tog" data-ref="${esc(it.ref)}">${it.done?'✓':''}</button>
     <span class="dot" style="background:${it.color}"></span>
-    <span class="tx">${esc(it.text)}</span>${it.sub ? `<span class="rt">${esc(it.sub)}</span>` : ''}
+    <span class="tx">${esc(it.text)}</span>${it.sub ? `<span class="rt">${esc(it.sub)}</span>` : ''}${whyBtn(it)}
     ${star ? `<button class="star ${isTop?'on':''}" data-act="p-star" data-ref="${esc(it.ref)}" data-text="${esc(it.text)}" aria-label="Главное">⭐</button>` : ''}</div>`;
 }
 function renderPlan(){
@@ -372,7 +375,7 @@ function renderPlan(){
   const top = day.top.map(x => { const it = x.ref && all.find(a => a.ref===x.ref); return it ? {...x, done: it.done, text: it.text} : x; });
   const topHtml = top.length ? `<div class="pg">⭐ Главное сегодня</div>` + top.map(x => `<div class="pi ${x.done?'done':''}">
       <button class="cb ${x.done?'on':''}" data-act="${x.ref ? 'p-tog' : 't-tog'}" data-ref="${esc(x.ref||'')}" data-id="${x.id}">${x.done?'✓':''}</button>
-      <span class="tx">${esc(x.text)}</span>${mode==='morning' ? `<button class="star on" data-act="t-del" data-id="${x.id}" aria-label="Убрать">⭐</button>` : ''}</div>`).join('') : '';
+      <span class="tx">${esc(x.text)}</span>${whyBtn(all.find(a => x.ref && a.ref===x.ref))}${mode==='morning' ? `<button class="star on" data-act="t-del" data-id="${x.id}" aria-label="Убрать">⭐</button>` : ''}</div>`).join('') : '';
   let modeHtml = '';
   if(mode==='morning') modeHtml = `<div class="mbox"><h3>☀️ Утро</h3><p>Выбери до 3 главных дел — нажми ⭐ рядом с делом или впиши своё.</p>
       <input class="fin" id="topIn" maxlength="200" placeholder="+ Своё главное дело" enterkeyhint="done" autocomplete="off"></div>`;
@@ -583,7 +586,7 @@ function isEmpty(app){
   if(app==='habits') return !(s.habits||[]).length;
   if(app==='nishi') return !(s.niches||[]).length;
   if(app==='resheniya') return !(s.decisions||[]).length;
-  if(app==='celi') return !(s.goals||[]).length;
+  if(app==='celi') return !(s.goals||[]).length && !(s.life && s.life.title);
   if(app==='journal') return !Object.keys(s.days||{}).length;
   if(app==='nedelya') return !['req','once','temp'].some(k => Object.values(s[k]||{}).some(a => Array.isArray(a) && a.length)) && !(s.order||[]).length;
   return true;
@@ -666,7 +669,7 @@ function menu(){
     <p>Включи синхронизацию в ⚙︎ Настройках — тогда отмеченное на телефоне само появится на компьютере. Без неё данные на каждом устройстве свои, и переносить их можно файлом: «Сохранить копию всего» → на другом устройстве «Восстановить из файла».</p>
     <p><b style="color:var(--text)">Установить на Mac:</b> открой ссылку на «Вайб» в Safari → меню «Файл» → «Добавить в Dock». В Chrome: ⋮ → «Сохранить и поделиться» → «Установить страницу как приложение». Переключение разделов: ⌘1–⌘6, быстро добавить: ⌘J, поиск: ⌘K.</p>
     <button class="btn" data-act="close">Закрыть</button>
-    <p style="font-size:12px;text-align:center;margin-top:12px">Вайб · версия 6</p>`);
+    <p style="font-size:12px;text-align:center;margin-top:12px">Вайб · версия 7</p>`);
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if(!t) return;
@@ -683,6 +686,7 @@ document.addEventListener('click', e => {
       j.reviews[mk] = {text: (document.getElementById('revText')?.value || '').trim(), at: Date.now()};
       saveJournal(j); closeSheet(); toast('Сохранено — покажу это всю следующую неделю'); break;
     }
+    case 'why': Vaib.whySheet(t.dataset.link); break;
     case 'why-open': Vaib.go('celi/?open=' + t.dataset.id); break;
     case 'why-hide': { const j = journal(); j.whyHide[monKey(today())] = 1; saveJournal(j); renderBanners(); break; }
     case 'p-tog': if(t.dataset.ref) togglePlan(t.dataset.ref); break;

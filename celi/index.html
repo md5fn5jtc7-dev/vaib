@@ -144,15 +144,80 @@ textarea.in{min-height:42px;overflow:hidden}
 .hchip{padding:7px 12px;border-radius:16px;background:var(--field);font-size:14px;font-weight:600;border:2px solid transparent}
 .hchip i{display:inline-block;width:9px;height:9px;border-radius:5px;background:var(--hc);margin-right:6px}
 .hchip.on{border-color:var(--hc);background:color-mix(in srgb,var(--hc) 16%,var(--card))}
+/* ---------- переключатель и карта целей ---------- */
+.view{display:grid;grid-template-columns:1fr 1fr;background:color-mix(in srgb,var(--muted) 18%,var(--bg));border-radius:12px;padding:3px;margin:0 4px 12px;max-width:360px}
+.view button{padding:8px;border-radius:10px;font-size:15px;font-weight:700;text-align:center;color:var(--muted)}
+.view button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.lvf{display:flex;gap:6px;overflow-x:auto;margin:0 -12px 10px;padding:0 16px;scrollbar-width:none}
+.lvf::-webkit-scrollbar{display:none}
+.lvf button{flex:none;padding:6px 12px;border-radius:16px;background:var(--card);font-size:13px;font-weight:600;color:var(--muted)}
+.lvf button.on{background:var(--accent);color:#fff}
+.gcard .lv{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;letter-spacing:-.02em}
+.gcard .lv::before{content:"";display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--bc);margin-right:4px}
+#map{position:fixed;left:0;right:0;bottom:0;overflow:hidden;touch-action:none;cursor:grab;z-index:1;-webkit-user-select:none;user-select:none}
+#map.pan{cursor:grabbing}
+#mapIn{position:absolute;left:0;top:0;transform-origin:0 0}
+#mapIn svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.mn{position:absolute;width:200px;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.3;color:var(--text);
+  background:color-mix(in srgb,var(--bc) 15%,var(--card));border:1.5px solid var(--bc);border-left:6px solid var(--pc,var(--bc));box-shadow:var(--shadow)}
+.mn.life{width:290px;padding:14px 16px;text-align:center;border-width:2px;border-left-width:2px;box-shadow:0 0 22px color-mix(in srgb,var(--bc) 40%,transparent)}
+.mn.strat{width:236px}
+.mn .lvn{display:block;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--bc) 65%,var(--text));margin-bottom:2px}
+.mn .mt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:800;line-height:1.2;word-break:break-word}
+.mn.life .mt{font-size:19px}
+.mn .mw{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-size:12px;opacity:.8;word-break:break-word}
+.mn .mp{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;margin-top:7px}
+.mn .mp span{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--text) 14%,transparent);overflow:hidden}
+.mn .mp i{display:block;height:100%;background:var(--bc)}
+.mn .tk{display:flex;gap:7px;width:100%;padding:4px 0;font-size:13px;align-items:flex-start;word-break:break-word}
+.mn .tk:first-of-type{margin-top:4px}
+.mn .tk i{flex:none;width:17px;height:17px;border-radius:6px;border:1.5px solid color-mix(in srgb,var(--text) 40%,transparent);font:800 11px/14px sans-serif;text-align:center;color:#fff}
+.mn .tk.on{opacity:.55;text-decoration:line-through}
+.mn .tk.on i{background:var(--ok);border-color:var(--ok)}
+.mn .more{font-size:12px;opacity:.7}
+.mn .ad{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.mn .ad button{font-size:11px;font-weight:700;padding:5px 7px;border-radius:8px;background:color-mix(in srgb,var(--bc) 20%,transparent)}
+.mn.life .ad{justify-content:center}
+.mn.life .ad button{font-size:14px;padding:8px 12px}
+.mn.done{opacity:.6}
+.mn.flash{animation:mflash 1.6s}
+@keyframes mflash{0%,60%{box-shadow:0 0 0 5px var(--bc)}}
+.mn .fold{position:absolute;bottom:-14px;left:2px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--card);border:1.5px solid var(--bc);
+  font-size:13px;font-weight:800;line-height:22px;text-align:center;z-index:1}
+.mn.strat .fold,.mn.slot .fold{left:50%;transform:translateX(-50%)}
+.mn.slot:not(.strat) .fold{left:2px;transform:none}
+.mfree{position:absolute;border:2px dashed var(--muted);border-radius:18px}
+.mfh{position:absolute;width:200px;font-size:14px;font-weight:800;color:var(--muted)}
+/* издалека — только крупные названия */
+#map.far .mw,#map.far .mp,#map.far .tk,#map.far .ad,#map.far .more,#map.far .lvn{visibility:hidden}
+#map.far .mn{overflow:hidden}
+#map.far .mn .mt{position:absolute;inset:4px 6px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:var(--ff,25px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+#map.far .mn.life .mt{font-size:calc(var(--ff,25px)*1.25)}
+#map.far .mn.short .mt{font-size:19px}
+.mbar{position:fixed;left:12px;z-index:2;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.mbar button{width:42px;height:42px;display:grid;place-items:center;font-size:20px;font-weight:600;color:var(--accent);border-top:1px solid var(--line)}
+.mbar button:first-child{border-top:0}
+.mbar button.off{color:var(--muted);opacity:.6}
+.placeb{display:flex;gap:6px;margin-top:8px}
+.placeb button{flex:1;padding:10px 6px;border-radius:12px;background:var(--field);font-size:14px;font-weight:700;text-align:center}
+.brs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.brs button{width:30px;height:30px;border-radius:15px;border:3px solid transparent;background-clip:padding-box}
+.brs button.on{border-color:var(--text)}
+.pp{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;margin-bottom:5px;background:var(--vb-field);font-size:15px;font-weight:600;border-left:5px solid var(--bc)!important}
+.pp small{display:block;font-size:11px;font-weight:600;color:var(--vb-muted)}
+.pp.on{outline:2px solid var(--vb-accent)}
 </style>
 <script src="../core.js"></script>
 </head>
 <body>
 <div class="wrap" id="main">
   <header class="top">
-    <div><div class="sub">Канбан по значимости</div><h1>Цели</h1></div>
+    <div><div class="sub" id="subT"></div><h1>Цели</h1></div>
     <button class="icon-btn" data-act="menu" aria-label="Меню">•••</button>
   </header>
+  <div class="view" id="viewSeg"><button data-act="view" data-v="board">Доска</button><button data-act="view" data-v="map">Карта</button></div>
+  <div id="boardView">
+  <div class="lvf" id="lvf"></div>
   <div class="board" id="board"></div>
   <div class="hint">Удерживай карточку, чтобы перетащить. Нажми на название столбца, чтобы переименовать.</div>
 
@@ -160,6 +225,14 @@ textarea.in{min-height:42px;overflow:hidden}
   <div class="list" id="actions"></div>
 
   <div id="achBox"></div>
+  </div>
+</div>
+<div id="map" class="hidden"><div id="mapIn"></div></div>
+<div class="mbar hidden" id="mbar">
+  <button data-act="m-in" aria-label="Приблизить">+</button><button data-act="m-out" aria-label="Отдалить">−</button>
+  <button data-act="m-fit" aria-label="Показать всю карту" title="Вся карта">⛶</button>
+  <button data-act="m-all" aria-label="Свернуть или развернуть всё" title="Свернуть / развернуть всё">⊟</button>
+  <button data-act="m-tasks" aria-label="Показывать задачи" title="Задачи на карте">☑︎</button>
 </div>
 
 <div class="screen hidden" id="gscreen"></div>
@@ -181,11 +254,12 @@ function fmtDate(k){ if(!k) return ''; const d = new Date(k.length===10 ? k+'T12
 const filled = s => typeof s==='string' && s.trim().length > 0;
 
 /* ============ Данные ============ */
-function emptyState(){ return {version:1, cols: DEFAULT_COLS.slice(), goals: []}; }
+function emptyState(){ return {version:1, cols: DEFAULT_COLS.slice(), life:{title:'', why:''}, goals: []}; }
 function normalize(s){
   if(!s || !Array.isArray(s.goals)) throw new Error('bad');
   const out = emptyState();
   if(Array.isArray(s.cols)) out.cols = [0,1,2].map(i => typeof s.cols[i]==='string' && s.cols[i].trim() ? s.cols[i].slice(0,30) : DEFAULT_COLS[i]);
+  if(s.life && typeof s.life==='object') out.life = {title: String(s.life.title||'').slice(0,200), why: String(s.life.why||'').slice(0,1000)};
   out.goals = s.goals.filter(g => g && typeof g.title==='string').map(g => ({
     id: typeof g.id==='string' ? g.id : uid(), col: [0,1,2].includes(g.col) ? g.col : 1,
     title: g.title.slice(0,200), why: typeof g.why==='string' ? g.why : '', deadline: /^\d{4}-\d{2}-\d{2}$/.test(g.deadline) ? g.deadline : '',
@@ -198,9 +272,18 @@ function normalize(s){
       if(a.doneAt) o.doneAt = a.doneAt;
       if(/^\d{4}-\d{2}-\d{2}$/.test(a.plan)) o.plan = a.plan;
       return o;
-    })
+    }),
+    ...(['strat','tact','oper','proj'].includes(g.lvl) && typeof g.parent==='string' ? {lvl:g.lvl, parent:g.parent, ord:+g.ord||0} : {}),
+    ...(/^#[0-9a-f]{6}$/i.test(g.clr) ? {clr:g.clr} : {})
   }));
+  fixTree(out.goals);
   return out;
+}
+// Родитель всегда должен существовать и быть уровнем выше — иначе цель крепится прямо к цели жизни
+function fixTree(goals){
+  const R = {strat:1, tact:2, oper:3, proj:4}, by = new Map(goals.map(g => [g.id, g]));
+  for(const g of goals) if(g.lvl && g.parent!=='life'){ const p = by.get(g.parent); if(!p || !p.lvl || R[p.lvl] >= R[g.lvl]) g.parent = 'life'; }
+  for(const g of goals) if(g.lvl && g.parent==='life' && !g.clr) g.clr = '#34C759';
 }
 function load(){
   let raw = null;
@@ -265,7 +348,7 @@ function cardHtml(g){
   if(g.deadline) meta.push(`<span class="${isLate(g)?'late':''}">${isLate(g)?'⚠ ':''}до ${fmtDate(g.deadline)}</span>`);
   if(window.Vaib) for(const h of linkedHabits(g, HS)) meta.push(`🔥${Vaib.habitStreak(h, HS)}`);
   return `<button class="gcard" data-act="open" data-id="${g.id}" style="--cc:${COLORS[g.col]}">
-    <div class="gt">${esc(g.title) || '<span class="muted">Без названия</span>'}</div>
+    ${onMap(g) ? `<div class="lv" style="--bc:${branchColor(g)}">${LVS[g.lvl]}</div>` : ''}<div class="gt">${esc(g.title) || '<span class="muted">Без названия</span>'}</div>
     ${meta.length ? `<div class="gm">${meta.join(' · ')}</div>` : ''}
     ${n ? `<div class="mini"><i style="width:${Math.round(d/n*100)}%"></i></div>` : ''}
   </button>`;
@@ -273,8 +356,12 @@ function cardHtml(g){
 let HS = null;
 function renderBoard(){
   HS = habitsData();
+  const have = Object.keys(LV).filter(l => state.goals.some(g => !g.done && onMap(g) && g.lvl===l));
+  if(!have.includes(ui.lvf)) ui.lvf = '';
+  document.getElementById('lvf').innerHTML = have.length ? [['','Все'], ...have.map(l => [l, {strat:'Стратегические',tact:'Тактические',oper:'Операционные',proj:'Проекты'}[l]])]
+    .map(([v,t]) => `<button class="${(ui.lvf||'')===v?'on':''}" data-act="lvf" data-v="${v}">${t}</button>`).join('') : '';
   document.getElementById('board').innerHTML = [0,1,2].map(c => {
-    const gs = colGoals(c);
+    const gs = colGoals(c).filter(g => !ui.lvf || g.lvl===ui.lvf);
     return `<div class="col" data-col="${c}" style="--cc:${COLORS[c]}">
       <button class="col-h" data-act="rename" data-col="${c}"><span class="dot"></span>
         <span class="cn">${esc(state.cols[c])}</span><br><span class="cnt">${gs.length}</span></button>
@@ -300,7 +387,275 @@ function renderAch(){
     ${ui.showAch ? `<div class="list">${ach.map(g => `<button class="ach" data-act="open" data-id="${g.id}" style="--cc:${COLORS[g.col]}">
       <span class="tag" style="margin:0;max-width:70px">${esc(state.cols[g.col])}</span><span class="t">${esc(g.title)}</span><span class="d">${fmtDate(g.doneAt)}</span></button>`).join('')}</div>` : ''}` : '';
 }
-function renderMain(){ renderBoard(); renderActions(); renderAch(); }
+function renderMain(){
+  const m = ui.view==='map';
+  document.getElementById('subT').textContent = m ? 'От цели жизни до задач' : 'Канбан по значимости';
+  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v==='map')===m));
+  document.getElementById('boardView').classList.toggle('hidden', m);
+  mapEl.classList.toggle('hidden', !m); document.getElementById('mbar').classList.toggle('hidden', !m);
+  if(m) renderMap(); else { renderBoard(); renderActions(); renderAch(); }
+}
+
+/* ============ Карта целей ============ */
+// Карта — это те же цели, что на доске: у цели есть уровень (lvl), «родитель» (parent), цвет ветки (clr) и порядок (ord).
+const LV = {strat:1, tact:2, oper:3, proj:4};
+const LVN = {strat:'Стратегическая цель', tact:'Тактическая цель', oper:'Операционная цель', proj:'Проект'};
+const LVS = {strat:'Стратегическая', tact:'Тактическая', oper:'Операционная', proj:'Проект'};
+const LVADD = {life:['strat'], strat:['tact','proj'], tact:['oper','proj'], oper:['proj'], proj:[]};
+const BRANCH = ['#34C759','#FF9500','#0A84FF','#FF3B30','#AF52DE','#00A3A3','#FF2D55','#D9A400'];
+const LIFE_C = '#BF5AF2';
+const SPHERES = ['Здоровье','Семья и отношения','Деньги и свобода','Дело и карьера','Развитие','Безопасность','Отдых и радость'];
+const onMap = g => !!(g && g.lvl && g.parent);
+const kidsOf = id => state.goals.filter(g => onMap(g) && g.parent===id).sort((a,b) => (a.ord||0) - (b.ord||0));
+function branchTop(g){ let x = g; for(let i=0; i<6 && x.parent!=='life'; i++){ const p = goalById(x.parent); if(!p) break; x = p; } return x; }
+const branchColor = g => onMap(g) ? (branchTop(g).clr || BRANCH[0]) : '#8E8E93';
+function underOf(id){ return kidsOf(id).flatMap(k => [k, ...underOf(k.id)]); }
+function tasksUnder(g){ return [g, ...underOf(g.id)].flatMap(x => x.actions); }
+const minKid = g => Math.min(9, ...kidsOf(g.id).map(k => LV[k.lvl]));
+function nextColor(){ const n = BRANCH.map(c => kidsOf('life').filter(k => k.clr===c).length); return BRANCH[n.indexOf(Math.min(...n))]; }
+function attach(g, lvl, parent){
+  if(!onMap(g) || g.parent!==parent) g.ord = Math.max(0, ...kidsOf(parent).map(k => (k.ord||0) + 1));
+  if(parent==='life' && !g.clr) g.clr = nextColor();
+  g.lvl = lvl; g.parent = parent;
+}
+// убрать с карты: вложенные цели переходят на уровень выше, а не пропадают
+function detach(g){
+  for(const k of kidsOf(g.id)){ const c = branchColor(g); attach(k, k.lvl, g.parent); if(g.parent==='life') k.clr = c; }
+  delete g.lvl; delete g.parent; delete g.ord;
+}
+
+const map = {s:0, x:0, y:0, w:0, h:0, el:null, pos:{}};
+const mapEl = document.getElementById('map'), mapIn = document.getElementById('mapIn');
+function nodeHtml(g, slot){
+  const kids = kidsOf(g.id), fold = ui.fold && ui.fold[g.id], all = tasksUnder(g), d = all.filter(a => a.done).length;
+  const own = [...g.actions].sort((a,b) => a.done - b.done), show = ui.mapTasks===false ? [] : own.slice(0,5);
+  return `<div class="mn ${g.lvl} ${slot?'slot':''} ${g.done?'done':''}" data-act="m-open" data-id="${g.id}" style="--bc:${branchColor(g)};--pc:${COLORS[g.col]}">
+    <span class="lvn">${LVN[g.lvl]}</span><span class="mt">${g.done?'🏆 ':''}${esc(g.title) || 'Без названия'}</span>
+    ${filled(g.why) ? `<span class="mw">${esc(g.why)}</span>` : ''}
+    ${all.length ? `<div class="mp"><span><i style="width:${Math.round(d/all.length*100)}%"></i></span>${d}/${all.length}</div>` : ''}
+    ${show.map(a => `<button class="tk ${a.done?'on':''}" data-act="m-task" data-id="${g.id}" data-a="${a.id}"><i>${a.done?'✓':''}</i>${esc(a.text)}</button>`).join('')}
+    ${show.length && own.length > show.length ? `<div class="more">ещё ${own.length - show.length}…</div>` : ''}
+    ${g.done ? '' : `<div class="ad">${LVADD[g.lvl].map(l => `<button data-act="m-add" data-id="${g.id}" data-l="${l}">+ ${LVS[l]}</button>`).join('')}<button data-act="m-add" data-id="${g.id}" data-l="task">+ Задача</button></div>`}
+    ${kids.length ? `<button class="fold" data-act="m-fold" data-id="${g.id}" aria-label="${fold?'Развернуть':'Свернуть'} ветку">${fold ? '+' + underOf(g.id).length : '−'}</button>` : ''}
+  </div>`;
+}
+function renderMap(){
+  const L = state.life, tops = kidsOf('life'), free = state.goals.filter(g => !onMap(g) && !g.done);
+  const folded = id => ui.fold && ui.fold[id];
+  const vis = []; const walk = (g, slot) => { vis.push(nodeHtml(g, slot)); if(!folded(g.id)) kidsOf(g.id).forEach(k => walk(k, g.parent==='life')); };
+  tops.forEach(g => walk(g, true));
+  mapEl.classList.remove('far');
+  mapIn.innerHTML = `<svg width="1" height="1"></svg><div class="mn life" data-act="m-life" data-id="life" style="--bc:${LIFE_C}">
+      <span class="lvn">Цель жизни</span><span class="mt">${esc(L.title) || 'Ради чего всё это?'}</span>
+      <span class="mw">${esc(L.why) || (L.title ? '' : 'Нажми и запиши главную цель своей жизни')}</span>
+      <div class="ad"><button data-act="m-add" data-id="life" data-l="strat">+ Стратегическая цель</button></div></div>` + vis.join('') +
+    (free.length ? `<div class="mfree"></div><div class="mfh">Не привязано · ${free.length}<br><span style="font-size:12px;font-weight:500">Нажми, чтобы найти место</span></div>` +
+      free.map(g => `<div class="mn free" data-act="m-place" data-id="${g.id}" style="--bc:#8E8E93;--pc:${COLORS[g.col]}"><span class="mt">${esc(g.title) || 'Без названия'}</span></div>`).join('') : '');
+  const els = {}; mapIn.querySelectorAll('.mn').forEach(e => els[e.dataset.id] = e);
+  const H = {}; for(const id in els) H[id] = els[id].offsetHeight;
+  const W = id => els[id].offsetWidth, P = {}, lines = [];
+  const seg = (d, c, dash) => lines.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="2" ${dash?'stroke-dasharray="4 4"':''}/>`);
+  // вложенный список под целью; возвращает [правый край, нижний край] от (0,0)
+  const list = id => {
+    const out = [{id, x:0, y:0}]; let y = H[id], r = W(id);
+    if(!folded(id)) for(const k of kidsOf(id)){ y += 24; const s = list(k.id); s.n.forEach(n => out.push({id:n.id, x:n.x+26, y:n.y+y})); r = Math.max(r, s.r+26); y += s.b; }
+    else if(kidsOf(id).length) y += 14;
+    return {n:out, r, b:y};
+  };
+  const put = (s, x, y) => s.n.forEach(n => P[n.id] = {x:x+n.x, y:y+n.y});
+  let X = 0; const lifeH = H.life, topY = lifeH + 72, cols = [];
+  for(const g of tops){
+    const ks = folded(g.id) ? [] : kidsOf(g.id).map(k => list(k.id)), w = W(g.id);
+    let l = w/2, r = w/2;
+    if(ks.length===1){ l = Math.max(l, 100); r = Math.max(r, ks[0].r - 100); }
+    else ks.forEach((s,i) => { if(i%2) r = Math.max(r, s.r + 22); else l = Math.max(l, s.r + 22); });
+    const c = X + l; cols.push(c); X = c + r + 44;
+    P[g.id] = {x:c - w/2, y:topY};
+    let y = topY + H[g.id] + 34, last = 0; const col = branchColor(g);
+    if(ks.length===1){ put(ks[0], c - 100, y); last = y; }
+    else for(let i=0; i<ks.length; i+=2){
+      const a = ks[i], b = ks[i+1], cy = y + 24;
+      put(a, c - 22 - a.r, y); seg(`M${c - 22 - a.r + 200} ${cy}H${c}`, col);
+      if(b){ put(b, c + 22, y); seg(`M${c} ${cy}h22`, col); }
+      last = cy; y += Math.max(a.b, b ? b.b : 0) + 30;
+    }
+    if(last) seg(`M${c} ${topY + H[g.id]}V${last}`, col);
+    // пунктир к вложенным
+    ks.flatMap(s => s.n).forEach(n => { if(folded(n.id)) return; kidsOf(n.id).forEach(k => { const p = P[n.id], q = P[k.id]; seg(`M${p.x+13} ${p.y+H[n.id]}V${q.y+20}H${q.x}`, col, 1); }); });
+  }
+  const mid = cols.length ? (cols[0] + cols[cols.length-1])/2 : 145;
+  P.life = {x:mid - 145, y:0};
+  if(cols.length){
+    seg(`M${mid} ${lifeH}V${lifeH+36}M${cols[0]} ${lifeH+36}H${cols[cols.length-1]}`, LIFE_C);
+    tops.forEach((g,i) => seg(`M${cols[i]} ${lifeH+36}V${topY}`, branchColor(g)));
+  }
+  let minX = Math.min(0, P.life.x), maxX = Math.max(X - 44, P.life.x + 290);
+  if(free.length){
+    // непривязанные — блоком справа, по 6 в столбце
+    const fx = maxX + 60; let y = 64, x = fx + 16, bot = 0, n = 0;
+    mapIn.querySelector('.mfh').style.cssText = `left:${x}px;top:14px`;
+    for(const g of free){ if(n && n%6===0){ x += 214; y = 64; } P[g.id] = {x, y}; y += H[g.id] + 10; bot = Math.max(bot, y); n++; }
+    maxX = x + 216; mapIn.querySelector('.mfree').style.cssText = `left:${fx}px;top:0;width:${maxX - fx}px;height:${bot + 6}px`;
+  }
+  let maxY = lifeH;
+  for(const id in els){ const e = els[id], p = P[id]; e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; e.style.height = H[id] + 'px'; e.classList.toggle('short', H[id] < 74); maxY = Math.max(maxY, p.y + H[id]); }
+  mapIn.querySelector('svg').innerHTML = lines.join('');
+  Object.assign(map, {w:maxX - minX, h:maxY, x0:minX, pos:P, H, els});
+  document.querySelector('[data-act="m-tasks"]').classList.toggle('off', ui.mapTasks===false);
+  const any = ui.fold && Object.keys(ui.fold).some(id => goalById(id) && kidsOf(id).length);
+  document.querySelector('[data-act="m-all"]').textContent = any ? '⊞' : '⊟';
+  placeMap(); if(!map.s) fitMap(); else applyMap();
+}
+function placeMap(){
+  const nav = document.querySelector('.vb-tabbar'), wide = matchMedia('(min-width:900px)').matches, b = wide || !nav ? 0 : nav.offsetHeight;
+  mapEl.style.top = document.getElementById('viewSeg').getBoundingClientRect().bottom + 'px';
+  mapEl.style.left = wide ? '232px' : '0'; mapEl.style.bottom = b + 'px';
+  const bar = document.getElementById('mbar'); bar.style.bottom = (b + 12) + 'px'; bar.style.left = wide ? '244px' : '12px';
+}
+function applyMap(){
+  // не даём карте уехать за край экрана
+  const vw = mapEl.clientWidth, vh = mapEl.clientHeight, m = 80;
+  map.x = Math.min(vw - m - map.x0*map.s, Math.max(m - (map.x0 + map.w)*map.s, map.x));
+  map.y = Math.min(vh - m, Math.max(m - map.h*map.s, map.y));
+  mapIn.style.transform = `translate(${map.x}px,${map.y}px) scale(${map.s})`;
+  mapEl.classList.toggle('far', map.s < .45); mapEl.style.setProperty('--ff', Math.round(Math.max(25, Math.min(36, 9/map.s))) + 'px');
+}
+function fitMap(){
+  const vw = mapEl.clientWidth, vh = mapEl.clientHeight;
+  map.s = Math.max(.12, Math.min(1, (vw - 28)/map.w, (vh - 40)/map.h));
+  map.x = (vw - map.w*map.s)/2 - map.x0*map.s; map.y = Math.max(16, Math.min(60, (vh - map.h*map.s)/2)); applyMap();
+}
+function zoomAt(k, cx, cy){ const s = Math.max(.12, Math.min(2, map.s*k)); k = s/map.s; map.x = cx - (cx - map.x)*k; map.y = cy - (cy - map.y)*k; map.s = s; applyMap(); }
+function focusNode(id, flash, now){
+  // если ветка свёрнута — раскрываем путь к цели
+  let g = goalById(id), ch = false; for(let i=0; g && onMap(g) && g.parent!=='life' && i<6; i++){ if(ui.fold && ui.fold[g.parent]){ delete ui.fold[g.parent]; ch = true; } g = goalById(g.parent); }
+  if(ch){ saveUi(); renderMap(); }
+  const p = map.pos[id]; if(!p) return;
+  map.foc = id;
+  map.s = Math.max(.9, Math.min(1.1, map.s)); map.x = mapEl.clientWidth/2 - (p.x + map.els[id].offsetWidth/2)*map.s; map.y = Math.max(20 - p.y*map.s, mapEl.clientHeight/2 - (p.y + map.H[id]/2)*map.s);
+  mapIn.style.transition = now ? '' : 'transform .3s'; setTimeout(() => mapIn.style.transition = '', 320); applyMap();
+  if(flash) map.els[id].classList.add('flash');
+}
+/* жесты: палец/мышь двигает, два пальца и ⌘+колесо — масштаб */
+const ptr = new Map(); let panned = false, pinch = null;
+mapEl.addEventListener('pointerdown', e => { if(e.pointerType==='mouse' && e.button) return; if(!ptr.size) panned = false; ptr.set(e.pointerId, {x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY}); pinch = null; });
+addEventListener('pointermove', e => {
+  const p = ptr.get(e.pointerId); if(!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  if(ptr.size===1){
+    if(!panned){ if(Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 7) return; panned = true; mapEl.classList.add('pan'); }
+    p.x = e.clientX; p.y = e.clientY; map.x += dx; map.y += dy; applyMap(); return;
+  }
+  p.x = e.clientX; p.y = e.clientY; panned = true;
+  const [a,b] = [...ptr.values()], r = mapEl.getBoundingClientRect(), d = Math.hypot(a.x-b.x, a.y-b.y) || 1, cx = (a.x+b.x)/2 - r.left, cy = (a.y+b.y)/2 - r.top;
+  if(pinch){ map.x += cx - pinch.cx; map.y += cy - pinch.cy; zoomAt(d/pinch.d, cx, cy); }
+  pinch = {d, cx, cy};
+});
+const ptrUp = e => { ptr.delete(e.pointerId); pinch = null; if(!ptr.size) mapEl.classList.remove('pan'); };
+addEventListener('pointerup', ptrUp); addEventListener('pointercancel', ptrUp);
+mapEl.addEventListener('wheel', e => { e.preventDefault(); const r = mapEl.getBoundingClientRect();
+  if(e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY*.01), e.clientX - r.left, e.clientY - r.top); else { map.x -= e.deltaX; map.y -= e.deltaY; applyMap(); } }, {passive:false});
+mapEl.addEventListener('click', e => {
+  if(panned){ panned = false; e.stopPropagation(); e.preventDefault(); return; }
+  // издалека первое нажатие приближает
+  const n = e.target.closest('.mn'); if(n && map.s < .45){ e.stopPropagation(); focusNode(n.dataset.id); }
+}, true);
+addEventListener('resize', () => { if(ui.view==='map' && !mapEl.classList.contains('hidden')){ placeMap(); applyMap(); } });
+
+function lifeSheet(){
+  const sh = Vaib.openSheet(`<h2>✨ Цель жизни</h2><p>Самый верх карты. Все остальные цели отвечают на вопрос: «За счёт чего я этого достигну?»</p>
+    <input class="vb-in" id="lfT" maxlength="200" placeholder="Например: быть счастливым" value="${esc(state.life.title)}">
+    <textarea class="vb-in" id="lfW" rows="4" maxlength="1000" placeholder="Что это значит для меня">${esc(state.life.why)}</textarea>
+    <button class="vb-btn pr" data-p="ok">Сохранить</button><button class="vb-btn" data-p="no">Отмена</button>`);
+  sh.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if(!b) return;
+    if(b.dataset.p==='ok'){ state.life = {title: sh.querySelector('#lfT').value.trim(), why: sh.querySelector('#lfW').value.trim()}; save(); renderMain(); }
+    Vaib.closeSheet(); });
+}
+function addSheet(pid, lvl){
+  const par = pid==='life' ? null : goalById(pid), task = lvl==='task', name = par ? par.title : state.life.title;
+  const used = new Set(kidsOf('life').map(g => g.title));
+  const sh = Vaib.openSheet(`<h2>${task ? '👣 Новая задача' : lvl==='proj' ? '📁 Новый проект' : '🎯 ' + LVN[lvl]}</h2>
+    <p>${name ? `За счёт чего я достигну «${esc(name)}»?` : 'За счёт чего я достигну цели жизни?'}</p>
+    <input class="vb-in" id="nwT" maxlength="${task?300:200}" placeholder="${task ? 'Что сделать' : 'Название'}" enterkeyhint="done" autocomplete="off">
+    ${lvl==='strat' ? `<div class="vb-chips">${SPHERES.filter(x => !used.has(x)).map(x => `<button class="vb-chip" data-sp="${x}">${x}</button>`).join('')}</div>` : ''}
+    ${task ? '' : `<textarea class="vb-in" id="nwW" rows="2" maxlength="1000" placeholder="Описание (необязательно)" style="margin-top:8px"></textarea>`}
+    <button class="vb-btn pr" data-p="ok">Добавить</button><button class="vb-btn" data-p="no">${task ? 'Готово' : 'Отмена'}</button>`);
+  const inp = sh.querySelector('#nwT'); inp.focus();
+  const add = () => {
+    const v = inp.value.trim(); if(!v){ inp.focus(); return; }
+    if(task){ par.actions.push({id: uid(), text: v, done:false}); save(); renderMain(); inp.value = ''; inp.placeholder = 'Добавлено. Ещё одну?'; inp.focus(); return; }
+    const g = {id: uid(), col: par ? par.col : 1, title: v, why: sh.querySelector('#nwW').value.trim(), deadline:'', done:false, doneAt:'', created:new Date().toISOString(), stages:[], habits:[], actions:[]};
+    state.goals.push(g); attach(g, lvl, pid); if(ui.fold) delete ui.fold[pid]; save(); saveUi(); Vaib.closeSheet(); renderMain(); focusNode(g.id, true);
+  };
+  inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); add(); } });
+  sh.addEventListener('click', e => { const s = e.target.closest('[data-sp]'); if(s){ inp.value = s.dataset.sp; return; }
+    const b = e.target.closest('[data-p]'); if(b) b.dataset.p==='ok' ? add() : Vaib.closeSheet(); });
+}
+// выбор места на карте: уровень и к чему относится
+function placeSheet(id){
+  const g = goalById(id); if(!g) return;
+  const max = minKid(g), under = new Set(underOf(g.id).map(x => x.id));
+  let lvl = g.lvl || 'proj', par = g.parent || null;
+  const sh = Vaib.openSheet('<div id="plB"></div>');
+  const draw = () => {
+    const opts = []; const walk = (x, d) => { if(LV[x.lvl] < LV[lvl] && x.id!==id && !under.has(x.id) && !x.done) opts.push([x, d]); kidsOf(x.id).forEach(k => walk(k, d+1)); };
+    kidsOf('life').forEach(x => walk(x, 1));
+    if(par!=='life' && !opts.some(([x]) => x.id===par)) par = opts.length ? null : 'life';
+    sh.querySelector('#plB').innerHTML = `<h2>🗺 Место на карте</h2><p style="color:var(--vb-text);font-weight:700">${esc(g.title) || 'Без названия'}</p>
+      <div class="vb-lbl">Что это</div><div class="vb-chips">${Object.keys(LV).filter(l => LV[l] < max).map(l => `<button class="vb-chip ${l===lvl?'on':''}" data-l="${l}">${LVS[l]}</button>`).join('')}</div>
+      <div class="vb-lbl">Ради чего</div>
+      <button class="pp ${par==='life'?'on':''}" data-par="life" style="--bc:${LIFE_C}"><small>Цель жизни</small>${esc(state.life.title) || 'Напрямую к цели жизни'}</button>
+      ${opts.map(([x,d]) => `<button class="pp ${par===x.id?'on':''}" data-par="${x.id}" style="--bc:${branchColor(x)};margin-left:${d*14}px;width:calc(100% - ${d*14}px)"><small>${LVN[x.lvl]}</small>${esc(x.title) || 'Без названия'}</button>`).join('')}
+      <button class="vb-btn pr" data-p="ok" ${par?'':'disabled style="opacity:.4"'}>Прикрепить</button>
+      ${onMap(g) ? '<button class="vb-btn red" data-p="off">Убрать с карты</button>' : '<button class="vb-btn" data-p="open">Открыть цель</button>'}<button class="vb-btn" data-p="no">Отмена</button>`;
+  };
+  draw();
+  sh.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return; const d = b.dataset, top = sh.scrollTop;
+    if(d.l){ lvl = d.l; draw(); sh.scrollTop = top; } else if(d.par){ par = d.par; draw(); sh.scrollTop = top; }
+    else if(d.p){
+      if(d.p==='ok') attach(g, lvl, par); else if(d.p==='off') detach(g);
+      Vaib.closeSheet();
+      if(d.p==='open'){ openGoal(id); return; }
+      if(d.p==='no') return;
+      save(); renderMain(); if(cur===g) renderPlace(); else if(d.p==='ok' && ui.view==='map') focusNode(id, true);
+      toast(d.p==='ok' ? '🗺 Прикреплено' : 'Убрано с карты');
+    }
+  });
+}
+// блок «Место на карте» на экране цели
+function renderPlace(){
+  const box = document.getElementById('placeBox'); if(!box || !cur) return;
+  const sib = onMap(cur) ? kidsOf(cur.parent) : [], i = sib.indexOf(cur);
+  box.innerHTML = onMap(cur) ? `${Vaib.chainHtml(cur.id, null, state)}
+      <div class="placeb"><button data-act="m-place" data-id="${cur.id}">Изменить место</button><button data-act="m-show">Показать на карте</button></div>
+      ${sib.length > 1 ? `<div class="placeb"><button data-act="m-ord" data-d="-1" ${i?'':'disabled style="opacity:.4"'}>← Раньше</button><button data-act="m-ord" data-d="1" ${i<sib.length-1?'':'disabled style="opacity:.4"'}>Позже →</button></div>` : ''}
+      ${cur.parent==='life' ? `<div class="lbl" style="margin-top:14px">Цвет ветки</div><div class="brs">${BRANCH.map(c => `<button class="${c===branchColor(cur)?'on':''}" data-act="m-clr" data-c="${c}" style="background-color:${c}" aria-label="Цвет"></button>`).join('')}</div>` : ''}`
+    : `<div class="hint" style="text-align:left;margin:0">Цель пока не привязана к карте, поэтому не видно, ради чего она.</div><div class="placeb"><button data-act="m-place" data-id="${cur.id}">🗺 Прикрепить к карте</button></div>`;
+}
+function mapClick(t){
+  const d = t.dataset;
+  switch(d.act){
+    case 'view': ui.view = d.v; saveUi(); map.s = 0; renderMain(); scrollTo(0,0); break;
+    case 'lvf': ui.lvf = d.v; saveUi(); renderBoard(); break;
+    case 'm-life': lifeSheet(); break;
+    case 'm-open': openGoal(d.id); break;
+    case 'm-place': placeSheet(d.id); break;
+    case 'm-add': addSheet(d.id, d.l); break;
+    case 'm-task': { const g = goalById(d.id), a = g && g.actions.find(x => x.id===d.a); if(a){ setActDone(g, a, !a.done); renderMap(); } break; }
+    case 'm-fold': { ui.fold = ui.fold || {}; const p = map.pos[d.id]; if(ui.fold[d.id]) delete ui.fold[d.id]; else ui.fold[d.id] = 1; saveUi(); renderMap();
+      const q = map.pos[d.id]; map.x += (p.x - q.x)*map.s; map.y += (p.y - q.y)*map.s; applyMap(); break; }
+    case 'm-all': { const has = ui.fold && Object.keys(ui.fold).some(id => goalById(id) && kidsOf(id).length); ui.fold = {}; if(!has) state.goals.filter(g => onMap(g) && kidsOf(g.id).length).forEach(g => ui.fold[g.id] = 1); saveUi(); renderMap(); fitMap(); break; }
+    case 'm-tasks': ui.mapTasks = ui.mapTasks===false; saveUi(); renderMap(); break;
+    case 'm-in': zoomAt(1.35, mapEl.clientWidth/2, mapEl.clientHeight/2); break;
+    case 'm-out': zoomAt(1/1.35, mapEl.clientWidth/2, mapEl.clientHeight/2); break;
+    case 'm-fit': fitMap(); break;
+    case 'm-show': { const id = cur.id; ui.view = 'map'; saveUi(); closeGoal(); focusNode(id, true); break; }
+    case 'm-clr': cur.clr = d.c; save(); renderPlace(); break;
+    case 'm-ord': { const s = kidsOf(cur.parent), i = s.indexOf(cur), j = i + +d.d; if(j<0 || j>=s.length) break; [s[i], s[j]] = [s[j], s[i]]; s.forEach((g,k) => g.ord = k); save(); renderPlace(); toast('Порядок на карте изменён'); break; }
+  }
+}
+
 
 /* ============ Экран цели ============ */
 let cur = null;
@@ -316,6 +671,7 @@ function openGoal(id){
       <textarea class="ta" data-f="why" rows="2" placeholder="Почему это важно и как я пойму, что цель достигнута">${esc(cur.why)}</textarea>
       <div class="lbl">Срок</div><input class="in" type="date" data-f="deadline" value="${esc(cur.deadline)}">
       <div id="lateNote"></div></div>
+    <div class="lbl" style="margin:18px 6px 6px">Место на карте</div><div class="card" id="placeBox"></div>
     <div class="lbl" style="margin:18px 6px 6px">Действия по достижению</div>
     <div class="card"><div id="progBox"></div><div id="actsBox"></div>
       <div class="act"><input class="in add-in" id="addAct" placeholder="+ Добавить действие" enterkeyhint="done" maxlength="300"></div>
@@ -324,7 +680,7 @@ function openGoal(id){
     <div class="card" id="habBox"></div>
     <div id="doneBtn"></div>
   </div>`;
-  renderColSel(); renderActs(); renderGoalMeta(); renderHabBox();
+  renderColSel(); renderActs(); renderGoalMeta(); renderHabBox(); renderPlace();
   const addIn = document.getElementById('addAct');
   addIn.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); addAction(addIn); } });
   addIn.addEventListener('blur', () => addAction(addIn));
@@ -399,7 +755,7 @@ function addAction(inp, stage){
 }
 function closeGoal(){
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  if(cur && !filled(cur.title) && !filled(cur.why) && !cur.deadline && !cur.actions.length) state.goals = state.goals.filter(g => g.id!==cur.id);
+  if(cur && !filled(cur.title) && !filled(cur.why) && !cur.deadline && !cur.actions.length && !onMap(cur)) state.goals = state.goals.filter(g => g.id!==cur.id);
   save(); cur = null;
   document.getElementById('gscreen').classList.add('hidden');
   if(!document.querySelector('.backdrop')) unlockScroll();
@@ -469,12 +825,13 @@ function dragEnd(){
   document.querySelectorAll('#board .col.drop').forEach(c => c.classList.remove('drop'));
   const box = d.ph.parentNode;
   const toCol = +box.dataset.col;
-  const idx = [...box.children].filter(c => c===d.ph || (c.classList.contains('gcard') && !c.classList.contains('dragged'))).indexOf(d.ph);
+  let nx = d.ph.nextElementSibling; while(nx && nx.classList.contains('dragged')) nx = nx.nextElementSibling;
   const g = goalById(d.id);
   const from = g.col;
   // пересобираем порядок: цели целевого столбца в новом порядке, остальные как были
   const list = colGoals(toCol).filter(x => x.id!==g.id);
-  list.splice(idx, 0, g);
+  const at = nx ? list.findIndex(x => x.id===nx.dataset.id) : -1;
+  list.splice(at < 0 ? list.length : at, 0, g);
   g.col = toCol;
   const others = state.goals.filter(x => !list.includes(x));
   state.goals = [...others, ...list];
@@ -524,10 +881,11 @@ function menuSheet(){
     <p>Столбцы — значимость цели: слева менее значимые, справа самые важные. Нажми на название столбца, чтобы переименовать. Удерживай карточку, чтобы перетащить её выше, ниже или в другой столбец.</p>
     <p>Внизу — все действия по целям, сначала самые значимые. Отмечай сделанное прямо там.</p>
     <p>Внутри цели: 📅 у действия ставит его на день в «Неделю», «Разбить на этапы» делит путь на части, а внизу можно привязать привычки.</p>
+    <p><b>Карта</b> — те же цели деревом: цель жизни → стратегические → тактические → операционные → проекты → задачи. Уровни можно пропускать. Двигай пальцем, приближай двумя, кружок на ветке сворачивает её. Полоска слева — значимость.</p>
     <button class="btn primary" data-act="export">💾 Сохранить копию</button>
     <button class="btn" data-act="import">📂 Загрузить из файла</button>
     <button class="btn" data-act="sheet-close">Закрыть</button>
-    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 2</p>`);
+    <p style="font-size:12px;text-align:center;margin-top:12px">Версия 3</p>`);
 }
 async function exportData(){
   save();
@@ -545,13 +903,16 @@ document.getElementById('importInput').addEventListener('change', async e => {
   let data; try { data = normalize(JSON.parse(await f.text())); } catch(err){ toast('Это не файл резервной копии'); return; }
   let added = 0;
   for(const g of data.goals) if(!goalById(g.id)){ state.goals.push(g); added++; }
-  save(); closeSheet(); renderMain(); toast(added ? `Загружено целей: ${added}` : 'Всё это уже есть');
+  if(!state.life.title && !state.life.why) state.life = data.life;
+  fixTree(state.goals);
+  save(); closeSheet(); map.s = 0; renderMain(); toast(added ? `Загружено целей: ${added}` : 'Всё это уже есть');
 });
 
 /* ============ Нажатия ============ */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if(!t) return;
   if(Date.now() < blockClickUntil && t.closest('#board')) return;
+  if(/^(m-|view$|lvf$)/.test(t.dataset.act)){ mapClick(t); return; }
   switch(t.dataset.act){
     case 'add': {
       const g = {id: uid(), col: +t.dataset.col, title:'', why:'', deadline:'', done:false, doneAt:'', created:new Date().toISOString(), stages:[], habits:[], actions:[]};
@@ -603,7 +964,8 @@ document.addEventListener('click', e => {
     case 'gmenu': openSheet(`<h2>Действия</h2><button class="btn red" data-act="del">🗑 Удалить цель</button><button class="btn" data-act="sheet-close">Отмена</button>`); break;
     case 'del': {
       closeSheet();
-      if(confirm(`Удалить цель «${cur.title || 'Без названия'}» со всеми действиями? Отменить это нельзя.`)){
+      if(confirm(`Удалить цель «${cur.title || 'Без названия'}» со всеми действиями?${onMap(cur) && kidsOf(cur.id).length ? ' Вложенные цели останутся и перейдут на уровень выше.' : ''} Отменить это нельзя.`)){
+        if(onMap(cur)) detach(cur);
         state.goals = state.goals.filter(g => g.id!==cur.id); save(); cur = null;
         document.getElementById('gscreen').classList.add('hidden'); unlockScroll(); renderMain(); toast('Цель удалена');
       }
@@ -634,7 +996,9 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
   window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js', {scope:'../'}).catch(()=>{}));
 }
 renderMain();
-if(window.Vaib){ const op = Vaib.param('open'); if(op && goalById(op)){ Vaib.clearParams(); openGoal(op); } }
+addEventListener('load', () => { if(ui.view==='map'){ placeMap(); if(map.foc) focusNode(map.foc, true, true); else fitMap(); } });
+if(window.Vaib){ const op = Vaib.param('open'); if(op && goalById(op)){ Vaib.clearParams(); openGoal(op); }
+  const mp = Vaib.param('map'); if(mp){ Vaib.clearParams(); ui.view = 'map'; saveUi(); map.s = 0; renderMain(); if(mp==='life' || goalById(mp)) focusNode(mp, true, true); } }
 </script>
 <script src="../tabbar.js" data-toast="bottom"></script>
 </body>

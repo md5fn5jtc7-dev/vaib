@@ -10,10 +10,10 @@ const REL = here.startsWith(BASE) ? here.slice(BASE.length) : '';
 const PAGE = REL.replace(/\/$/, '') || 'today';
 const IN_FRAME = window.top !== window;
 
-const KEYS = {habits:'habits-app-v1', nedelya:'nedelya-v1', celi:'celi-v1', nishi:'nishi-v1', resheniya:'resheniya-v1', journal:'vaib-journal'};
+const KEYS = {habits:'habits-app-v1', nedelya:'nedelya-v1', celi:'celi-v1', plany:'plany-v1', nishi:'nishi-v1', resheniya:'resheniya-v1', journal:'vaib-journal'};
 const SYNC_APPS = Object.keys(KEYS);
 const KEY_APP = Object.fromEntries(Object.entries(KEYS).map(([a,k]) => [k,a]));
-const NAMES = {habits:'Привычки', nedelya:'Неделя', celi:'Цели', nishi:'Ниши', resheniya:'Решения', journal:'Дневник дня'};
+const NAMES = {habits:'Привычки', nedelya:'Неделя', celi:'Цели', plany:'Планы', nishi:'Ниши', resheniya:'Решения', journal:'Дневник дня'};
 const CATS = ['Напитки','Алкоголь','Пиво','Бакалея','Крупы','Морозилка','Бытовая','Остальное'];
 // разделы списка покупок — их можно менять в «Неделе» (✏️ Разделы)
 function listCats(){
@@ -124,11 +124,12 @@ const SV = {
   scale: sv('<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>'),
   torii: sv('<path d="M3 5.5c6 1.3 12 1.3 18 0M5 9h14M7 6.5V20M17 6.5V20M12 6.8V9"/>'),
   sprout: sv('<path d="M12 20v-8M12 12c0-4-3-6.5-7-6.5 0 4 3 6.5 7 6.5zM12 10c0-3 2.3-5.5 6.5-5.5 0 3.3-2.3 5.5-6.5 5.5z"/>'),
+  branch: sv('<circle cx="12" cy="4.5" r="2"/><circle cx="5.5" cy="19.5" r="2"/><circle cx="18.5" cy="19.5" r="2"/><path d="M12 6.5v5M5.500 17.500v-3a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v3"/>'),
   mountain: sv('<path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.5 6 8z"/>')
 };
 // раздел → [иероглиф, значок для «Герба», значок для «Туши»]
 const TAB_JP = {'':['今',SV.sun,SV.torii], 'habits/':['習',SV.flame,SV.sprout], 'nedelya/':['週',SV.cal,SV.cal],
-  'celi/':['的',SV.target,SV.mountain], 'nishi/':['探',SV.compass,SV.compass], 'resheniya/':['決',SV.scale,SV.scale]};
+  'celi/':['的',SV.target,SV.mountain], 'plany/':['計',SV.branch,SV.branch], 'nishi/':['探',SV.compass,SV.compass], 'resheniya/':['決',SV.scale,SV.scale]};
 function tabIcon(path, emoji, style){
   style = style || settings().iconStyle;
   const j = TAB_JP[path];
@@ -346,6 +347,35 @@ function nedelyaState(){
 }
 function celiState(){ const s = read('celi') || {}; if(!Array.isArray(s.goals)) s.goals = []; if(!Array.isArray(s.cols)) s.cols = ['Низкая','Средняя','Высокая']; if(!s.version) s.version = 1; return s; }
 
+/* ---- «Планы»: цель → планы А, Б, В с ветками А1, А2 ---- */
+function planyState(){
+  const s = read('plany') || {}; s.version = 1; s.kind = 'plany';
+  s.list = (Array.isArray(s.list) ? s.list : []).filter(g => g && g.id);
+  for(const g of s.list){
+    for(const k of ['title','why','deadline','link']) if(typeof g[k] !== 'string') g[k] = '';
+    g.plans = (Array.isArray(g.plans) ? g.plans : []).filter(p => p && p.id);
+    const ids = new Set(g.plans.map(p => p.id));
+    for(const p of g.plans){ for(const k of ['title','cond','deadline','plus','risk','note']) if(typeof p[k] !== 'string') p[k] = ''; if(!Array.isArray(p.steps)) p.steps = []; if(!ids.has(p.parent)) p.parent = null; }
+    if(!ids.has(g.cur)) g.cur = null;
+  }
+  return s;
+}
+const PLAN_ABC = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ';
+const planLetter = i => PLAN_ABC[i % PLAN_ABC.length] + (i >= PLAN_ABC.length ? Math.floor(i / PLAN_ABC.length) + 1 : '');
+const planLabelAfter = (l, i) => l + (/\d/.test(l) ? '.' : '') + (i+1);
+function planLabels(g){
+  const out = {}, walk = (id, l) => g.plans.filter(p => p.parent === id).forEach((p,i) => { out[p.id] = id ? planLabelAfter(l, i) : planLetter(i); walk(p.id, out[p.id]); });
+  walk(null, ''); return out;
+}
+// ближайший шаг текущего плана каждой цели — для «Сегодня»
+function planNext(){
+  return planyState().list.filter(g => !g.done && g.cur).map(g => { const p = g.plans.find(x => x.id === g.cur), s = p.steps.find(x => !x.done && x.text.trim()); return {goal:g, plan:p, label:planLabels(g)[p.id], step:s}; });
+}
+const findPlanStep = (s, gid, pid, sid) => { const g = s.list.find(x => x.id === gid), p = g && g.plans.find(x => x.id === pid); return p && p.steps.find(x => x.id === sid); };
+function togglePlanStep(gid, pid, sid){ const s = planyState(), x = findPlanStep(s, gid, pid, sid); if(!x) return; x.done = !x.done; if(x.done) x.doneAt = new Date().toISOString(); else delete x.doneAt; write('plany', s); }
+function planStep(gid, pid, sid){ return findPlanStep(planyState(), gid, pid, sid); }
+function achieveGoal(gid){ const c = celiState(), g = c.goals.find(x => x.id === gid); if(!g) return; g.done = true; g.doneAt = new Date().toISOString(); write('celi', c); }
+
 // Отметка шага цели: обновляет «Цели» и связанные дела в «Неделе» (кроме раздела, который делает это сам)
 function setGoalAction(gid, aid, done, skip){
   if(skip !== 'celi'){
@@ -445,7 +475,7 @@ function wireChips(root){
   }));
 }
 const DESTS = [
-  ['task','📋','Дело на день'], ['buy','🛒','Покупка'], ['goal','🎯','Новая цель'], ['step','👣','Шаг к цели'],
+  ['task','📋','Дело на день'], ['buy','🛒','Покупка'], ['goal','🎯','Новая цель'], ['step','👣','Шаг к цели'], ['plan','🔀','План А, Б, В'],
   ['habit','🔥','Привычка'], ['niche','🧭','Ниша'], ['dec','⚖️','Решение']
 ];
 function quickAdd(prefill){
@@ -479,6 +509,7 @@ function quickStep(kind, text){
   else if(kind === 'step'){ const c = celiState(); const gs = c.goals.filter(g => !g.done).sort((a,b) => b.col - a.col);
     html = `<h2>👣 Шаг к какой цели?</h2>${title}` + (gs.length ? `<div class="vb-chips" data-name="goal">${gs.map((g,i) => `<button class="vb-chip ${i===0?'on':''}" data-v="${g.id}">${['🟢','🟡','🔴'][g.col]} ${esc(g.title || 'Без названия')}</button>`).join('')}</div>
       <button class="vb-btn pr" data-q="save">Добавить шаг</button>` : `<p>Пока нет целей. Сначала создай цель.</p>`); }
+  else if(kind === 'plan') html = `<h2>🔀 Новая цель в «Планы»</h2>${title}<p>Создам цель с планом А и открою схему, чтобы добавить запасные планы.</p><button class="vb-btn pr" data-q="save">Создать</button>`;
   else if(kind === 'habit') html = `<h2>🔥 Новая привычка</h2>${title}<p>Будет каждый день. Дни, цвет и тип можно поменять в «Привычках».</p><button class="vb-btn pr" data-q="save">Создать привычку</button>`;
   else if(kind === 'niche') html = `<h2>🧭 Новая ниша</h2>${title}<p>Откроется оценка ниши по критериям — название уже будет вписано.</p><button class="vb-btn pr" data-q="save">Оценить нишу</button>`;
   else if(kind === 'dec') html = `<h2>⚖️ Новое решение</h2>${title}<p>Создам черновик решения и открою его.</p><button class="vb-btn pr" data-q="save">Создать решение</button>`;
@@ -515,6 +546,10 @@ async function quickSave(kind, text, sh){
     s.habits.push({id, name: text.slice(0,60), color: COLORS[s.habits.length % COLORS.length], type:'do', days:[1,1,1,1,1,1,1], start: dkey(today()), createdAt: Date.now()});
     for(const k of ['done','notes','slips','moods']){ s[k] = s[k] || {}; s[k][id] = {}; }
     write('habits', s); closeSheet(); toast('🔥 Привычка создана'); touched('habits');
+  } else if(kind === 'plan'){
+    const s = planyState(), pid = uid('p'), id = uid('p');
+    s.list.push({id, title: text.slice(0,200), why:'', deadline:'', link:'', done:false, doneAt:'', created: new Date().toISOString(), cur: pid, plans:[{id: pid, parent:null, title:'Основной план', cond:'', deadline:'', plus:'', risk:'', note:'', steps:[]}]});
+    if(!write('plany', s)) return; closeSheet(); if(PAGE === 'plany') frozen = true; go('plany/?open=' + id);
   } else if(kind === 'niche'){
     closeSheet(); go('nishi/?new=' + encodeURIComponent(text));
   } else if(kind === 'dec'){
@@ -540,6 +575,12 @@ function searchIndex(){
     out.push({e:'🎯', t: g.title || 'Без названия', s: `${NAMES.celi}${g.done ? ' · достигнута' : ''}${g.why ? ' · ' + g.why : ''}`, x: g.why || '', url:'celi/?open=' + g.id});
     for(const a of g.actions || []) out.push({e:'👣', t: a.text, s:`Шаг к цели «${g.title}»${a.done ? ' · сделано' : ''}`, x:'', url:'celi/?open=' + g.id});
   }
+  for(const g of planyState().list){
+    const L = planLabels(g);
+    out.push({e:'🔀', t: g.title || 'Без названия', s: NAMES.plany + (g.done ? ' · достигнута' : ''), x: g.why, url:'plany/?open=' + g.id});
+    for(const p of g.plans){ const url = `plany/?open=${g.id}&plan=${p.id}`; out.push({e:'🔀', t: p.title || 'План ' + L[p.id], s:`План ${L[p.id]} · ${g.title}${p.cond ? ' · если ' + p.cond : ''}`, x:[p.plus,p.risk,p.note].join(' '), url});
+      for(const a of p.steps) out.push({e:'👣', t: a.text, s:`Шаг плана ${L[p.id]} · ${g.title}${a.done ? ' · сделано' : ''}`, x:'', url}); }
+  }
   const h = read('habits');
   if(h) for(const x of h.habits || []){
     const notes = Object.values((h.notes && h.notes[x.id]) || {}).join(' · ');
@@ -553,7 +594,7 @@ function searchIndex(){
 }
 function mark(s, q){ const i = s.toLowerCase().indexOf(q); return i < 0 ? esc(s) : esc(s.slice(0,i)) + '<mark>' + esc(s.slice(i, i+q.length)) + '</mark>' + esc(s.slice(i+q.length)); }
 function search(){
-  const sh = openSheet(`<h2>🔍 Поиск</h2><input class="vb-in" id="vbS" placeholder="Дела, цели, привычки, ниши, решения…" autocomplete="off" enterkeyhint="search"><div id="vbSR"></div>`);
+  const sh = openSheet(`<h2>🔍 Поиск</h2><input class="vb-in" id="vbS" placeholder="Дела, цели, планы, привычки, ниши, решения…" autocomplete="off" enterkeyhint="search"><div id="vbSR"></div>`);
   const inp = sh.querySelector('#vbS'), box = sh.querySelector('#vbSR'), idx = searchIndex();
   const run = () => {
     const q = inp.value.trim().toLowerCase();
@@ -742,6 +783,7 @@ function clearParams(){ try { history.replaceState(null, '', location.pathname);
 
 window.Vaib = {BASE, PAGE, KEYS, NAMES, CATS, read, write, dkey, parseKey, today, addDays, wdi, uid, esc,
   settings, saveSettings, applyTheme, ACCENTS, ICONS, BGS, bgDef, CARD_TONES, ICON_STYLES, tabIcon, refreshTabIcons, openSheet, closeSheet, toast, go,
+  planyState, planLabels, planLetter, planLabelAfter, planNext, togglePlanStep, planStep, achieveGoal,
   ensureNedelya, setGoalAction, planAction, goalOfLink, goalChain, chainHtml, whySheet, habitStreak, toggleHabit, toggleNedelya,
   quickAdd, search, sync, connectSync, disconnectSync, syncStatus, downloadIcs, param, clearParams, reloadPage, wireChips, chipVal, dayChips};
 })();

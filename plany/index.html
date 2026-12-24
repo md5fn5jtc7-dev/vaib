@@ -1,1 +1,410 @@
-1
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Планы</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Вайб">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-180.png">
+<link rel="stylesheet" href="../tabbar.css">
+<style>
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --text:#1C1C1E; --muted:#6E6E73; --line:#E5E5EA; --field:#F2F2F7; --sheet:#FFFFFF;
+  --accent:#0A84FF; --ok:#34C759; --danger:#FF3B30;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 3px 10px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#000; --card:#1C1C1E; --text:#F2F2F7; --muted:#98989F; --line:#2C2C2E; --field:#2C2C2E; --sheet:#1C1C1E; --shadow:none; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.hidden{display:none!important}
+.wrap{max-width:700px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px 28px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0 14px}
+.top .sub{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.top h1{margin:2px 0 0;font-size:34px;font-weight:800;letter-spacing:-.02em}
+.icon-btn{width:40px;height:40px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-size:19px;color:var(--accent);font-weight:700;flex:none}
+
+/* ---------- список ---------- */
+.gl{display:block;width:100%;background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.gl:active{transform:scale(.985)}
+.gl .gt{display:flex;gap:10px;font-size:18px;font-weight:800;line-height:1.25;word-break:break-word}
+.gl .gt span{flex:1;min-width:0}.gl .gt em{font-style:normal;color:var(--muted);font-weight:500}
+.gl .now{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:15px;font-weight:600}
+.gl .now span:last-child{min-width:0;overflow-wrap:anywhere}
+.gl .st{font-size:14px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+.gl .alts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--muted)}
+.bd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:9px;background:var(--bc);color:var(--on,#fff);font-size:14px;font-weight:800;flex:none}
+.bd.o{background:color-mix(in srgb,var(--bc) 18%,var(--card));color:var(--text)}
+.bd.f{background:var(--field);color:var(--muted);text-decoration:line-through}
+.bar{height:6px;border-radius:3px;background:var(--field);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--bc)}
+.late{color:var(--danger);font-weight:700}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;font-weight:700;font-size:17px;text-align:center;margin-top:10px;background:var(--card);box-shadow:var(--shadow)}
+.btn.pr{background:var(--accent);color:#fff}
+.btn.red{color:var(--danger)}
+.empty{color:var(--muted);font-size:16px}.empty b{display:block;color:var(--text);font-size:18px;margin-bottom:4px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:10px}
+.section-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;margin:24px 4px 8px;letter-spacing:.02em}
+
+/* ---------- схема ---------- */
+.bar-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.bar-top>b{flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back{color:var(--accent);font-size:17px;font-weight:500;padding:8px 0;display:flex;align-items:center;gap:2px;flex:none}
+.back span{font-size:28px;line-height:0;margin-top:-2px}
+#map{position:fixed;left:0;right:0;bottom:0;overflow:hidden;touch-action:none;cursor:grab;z-index:1}
+#map.pan{cursor:grabbing}
+#mapIn{position:absolute;left:0;top:0;transform-origin:0 0}
+#mapIn svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.mn{position:absolute;width:212px;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.3;color:var(--text);cursor:pointer;
+  background:color-mix(in srgb,var(--bc) 11%,var(--card));border:1.5px solid color-mix(in srgb,var(--bc) 60%,var(--card));box-shadow:var(--shadow)}
+.mn.goal{width:270px;padding:14px 16px;text-align:center;border-width:2px;border-color:var(--bc)}
+.mn.now{border:3px solid var(--bc);background:color-mix(in srgb,var(--bc) 24%,var(--card));box-shadow:0 0 0 5px color-mix(in srgb,var(--bc) 22%,transparent)}
+.mn.fail{opacity:.62;border-style:dashed}
+.mn.fail .mt{text-decoration:line-through}
+.mn .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;font-weight:700}
+.mn .hd span:last-child{margin-left:auto}
+.mn .if{display:block;font-size:13px;margin-bottom:5px;overflow-wrap:anywhere}
+.mn .if b{font-weight:800}
+.mn .mt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:800;line-height:1.22;overflow-wrap:anywhere}
+.mn.goal .mt{font-size:19px}
+.mn .mw{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.mn .dl{font-size:12px;font-weight:600;margin-top:5px;color:var(--muted)}.mn .dl.late{color:var(--danger)}
+.mn .mp{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-top:8px}
+.mn .mp span{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--text) 14%,transparent);overflow:hidden}
+.mn .mp i{display:block;height:100%;background:var(--bc)}
+.mn .tk{display:flex;gap:8px;width:100%;padding:5px 0;font-size:14px;align-items:flex-start;overflow-wrap:anywhere;text-align:left}
+.mn .tk span{flex:1;min-width:0}
+.mn .tk i{flex:none;width:19px;height:19px;border-radius:7px;border:1.5px solid color-mix(in srgb,var(--text) 45%,transparent);font:800 12px/16px sans-serif;text-align:center;color:#fff}
+.mn .tk.on{color:var(--muted);text-decoration:line-through}
+.mn .tk.on i{background:var(--ok);border-color:var(--ok)}
+.mn .more{font-size:12px;color:var(--muted)}
+.mn .ad{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.mn .ad button{font-size:13px;font-weight:700;padding:7px 10px;border-radius:10px;background:color-mix(in srgb,var(--bc) 20%,var(--card))}
+.mn.goal .ad{justify-content:center}
+.mn.flash{animation:mflash 1.5s}
+@keyframes mflash{0%,60%{box-shadow:0 0 0 7px var(--bc)}}
+#map.far .if,#map.far .mw,#map.far .mp,#map.far .tk,#map.far .ad,#map.far .more,#map.far .dl{visibility:hidden}
+#map.far .mn .mt{font-size:26px;line-height:1.1}
+#map.far .bd{transform:scale(1.7);transform-origin:0 0}
+.mbar{position:fixed;left:12px;z-index:2;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.mbar button{width:44px;height:44px;display:grid;place-items:center;font-size:20px;font-weight:600;color:var(--accent);border-top:1px solid var(--line)}
+.mbar button:first-child{border-top:0}
+
+/* ---------- экран плана ---------- */
+.screen{position:fixed;inset:0;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:10;animation:slide .25s ease}
+@keyframes slide{from{transform:translateX(100%)}to{transform:none}}
+.title-in{display:block;width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:26px;font-weight:800;outline:none;padding:4px 2px;resize:none;overflow:hidden;line-height:1.2;margin-bottom:8px}
+.title-in::placeholder,.in::placeholder,.ta::placeholder{color:var(--muted);opacity:.8}
+.lbl{font-size:13px;font-weight:700;color:var(--muted);margin:14px 2px 6px}
+.lbl:first-child{margin-top:0}
+.lbl.o{margin:18px 6px 6px}
+.ta,.in{display:block;width:100%;border:0;border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;outline:none;resize:none;-webkit-appearance:none;appearance:none;min-height:44px;margin:0}
+.ta{min-height:64px;overflow:hidden}
+textarea.in{overflow:hidden}
+.act{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
+.act .in{flex:1;min-width:0}
+.cb{width:28px;height:28px;border-radius:14px;border:2px solid var(--muted);display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none;margin-top:8px}
+.cb.on{background:var(--ok);border-color:var(--ok)}
+.act.done .in{color:var(--muted);text-decoration:line-through}
+.x{width:36px;height:36px;color:var(--muted);font-size:20px;display:grid;place-items:center;flex:none;margin-top:4px}
+.add-in{background:transparent!important;border:1.5px dashed var(--line)!important}
+.state{display:flex;align-items:center;gap:10px;font-weight:700}
+.state .bd{height:34px;min-width:34px;font-size:16px}
+.card .btn{background:var(--field);box-shadow:none}.card .btn.pr{background:var(--accent)}
+.row2{display:flex;gap:8px}.row2>*{flex:1;min-width:0}
+.pl{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.pl:first-child{border-top:0}
+.pl .t{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}.pl .t small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
+.vb-sh .pl{border-top:1px solid var(--vb-line);width:100%;padding:12px 0}
+.note{font-size:14px;color:var(--muted);margin:8px 2px 0}
+@media (min-width:900px){
+  html.vb-page-plany #main{max-width:1000px}
+  #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start}
+  #list .gl,#list .card{margin:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="../core.js"></script>
+</head>
+<body>
+<div class="wrap" id="main">
+  <header class="top"><div><div class="sub">На каждый случай свой путь</div><h1>Планы</h1></div>
+    <button class="icon-btn" data-act="help" aria-label="Как это работает">?</button></header>
+  <div id="list"></div>
+  <button class="btn pr" data-act="new" style="max-width:420px;margin:12px auto 0">Добавить цель</button>
+  <div id="doneBox"></div>
+</div>
+<div class="wrap hidden" id="mapHead" style="max-width:none;padding-bottom:0">
+  <div class="bar-top" id="mapBar"><button class="back" data-act="list"><span>‹</span> Планы</button><b id="mapT"></b>
+    <button class="icon-btn" data-act="goal" aria-label="Данные цели">•••</button></div>
+</div>
+<div id="map" class="hidden"><div id="mapIn"></div></div>
+<div class="mbar hidden" id="mbar"><button data-act="z-in" aria-label="Приблизить">+</button><button data-act="z-out" aria-label="Отдалить">−</button><button data-act="z-fit" aria-label="Показать всю схему">⛶</button></div>
+<div class="screen hidden" id="pscreen"></div>
+
+<script>
+'use strict';
+const V = window.Vaib, esc = V.esc, uid = () => V.uid('p');
+const COL = ['#2F7DE1','#E07B00','#8E4EC6','#0E9A8A','#D6409F','#B08900','#5E5CE6','#7A6A5D'], GOAL_C = '#1E9E52';
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const TODAY = () => V.dkey(V.today());
+const isDay = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const fd = k => { const d = V.parseKey(k); return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== V.today().getFullYear() ? ' ' + d.getFullYear() : ''}`; };
+const plural = (n,a,b,c) => { const x = n%100, y = x%10; return x>10&&x<20 ? c : y===1 ? a : y>=2&&y<=4 ? b : c; };
+const $ = id => document.getElementById(id);
+
+/* ============ Данные ============ */
+// Цель → планы. У плана: parent (план выше или null), cond («если…»), шаги, срок, плюсы, риски, заметка, fail (не сработал).
+// Буквы А, Б, В и номера А1, А2 считаются по порядку (Vaib.planLabels). g.cur — план, по которому идём сейчас.
+let S = V.planyState(), last = JSON.stringify(S), timer = null;
+function save(){ clearTimeout(timer); const j = JSON.stringify(S); if(j === last) return; if(V.write('plany', S)) last = j; }
+const saveSoon = () => { clearTimeout(timer); timer = setTimeout(save, 300); };
+const goalBy = id => S.list.find(g => g.id === id);
+const planBy = (g,id) => g.plans.find(p => p.id === id);
+const kids = (g,id) => g.plans.filter(p => p.parent === id);
+const under = (g,id) => kids(g,id).flatMap(k => [k, ...under(g,k.id)]);
+const newPlan = (parent, title, cond) => ({id:uid(), parent, title, cond, deadline:'', plus:'', risk:'', note:'', steps:[]});
+const topOf = (g,p) => { while(p.parent) p = planBy(g,p.parent); return p; };
+const color = (g,p) => COL[kids(g,null).indexOf(topOf(g,p)) % COL.length];
+const prog = p => [p.steps.filter(s => s.done).length, p.steps.length];
+const lateP = p => isDay(p.deadline) && p.deadline < TODAY() && !(p.steps.length && p.steps.every(s => s.done));
+const badge = (g,p,L,cls='') => `<span class="bd ${cls}" style="--bc:${color(g,p)}">${L[p.id]}</span>`;
+const celi = () => { const c = V.read('celi'); return c && Array.isArray(c.goals) ? c.goals : []; };
+let ui = {g:null, p:null};
+
+/* ============ Список целей ============ */
+function renderList(){
+  const act = S.list.filter(g => !g.done), done = S.list.filter(g => g.done);
+  $('list').innerHTML = act.map(g => {
+    const L = V.planLabels(g), c = g.cur && planBy(g,g.cur), nx = c && c.steps.find(s => !s.done), [d,n] = c ? prog(c) : [0,0], alt = kids(g,null), more = g.plans.length - alt.length;
+    return `<button class="gl" data-act="open" data-id="${g.id}" style="--bc:${c ? color(g,c) : 'var(--muted)'}"><div class="gt"><span>${esc(g.title)}</span><em>›</em></div>
+      ${c ? `<div class="now">${badge(g,c,L)}<span>${esc(c.title) || 'План ' + L[c.id]}</span></div>` : '<div class="st">План пока не выбран</div>'}
+      ${n ? `<div class="bar"><i style="width:${Math.round(d/n*100)}%"></i></div>` : ''}
+      ${nx ? `<div class="st">Дальше: ${esc(nx.text)}</div>` : n ? '<div class="st">Все шаги сделаны</div>' : ''}
+      ${c && lateP(c) ? `<div class="st late">Срок плана прошёл ${fd(c.deadline)}. Продолжаем или меняем план?</div>` : g.deadline ? `<div class="st ${g.deadline < TODAY() ? 'late' : ''}">Цель до ${fd(g.deadline)}</div>` : ''}
+      ${g.plans.length > 1 ? `<div class="alts">${alt.map(p => badge(g,p,L, p.fail ? 'f' : 'o')).join('')}${more ? `<span>и ещё ${more} ${plural(more,'ветка','ветки','веток')} внутри</span>` : ''}</div>` : ''}</button>`;
+  }).join('') || `<div class="card empty"><b>Пока нет ни одной цели</b>Добавь цель, запиши основной план А и запасные на случай, если что-то пойдёт не так.</div>`;
+  $('doneBox').innerHTML = done.length ? `<div class="section-title">Достигнуто: ${done.length}</div><div class="card">${done.map(g => `<button class="pl" data-act="open" data-id="${g.id}"><span class="t">${esc(g.title)}</span><span>🏆</span></button>`).join('')}</div>` : '';
+}
+function render(){
+  const g = ui.g && goalBy(ui.g), m = !!g; if(!m) ui.g = null;
+  $('main').classList.toggle('hidden', m); for(const id of ['mapHead','map','mbar']) $(id).classList.toggle('hidden', !m);
+  if(m){ $('mapT').textContent = g.title; renderMap(g); } else renderList();
+}
+
+/* ============ Схема ============ */
+const map = {s:0, x:0, y:0, w:0, h:0}, mapEl = $('map'), mapIn = $('mapIn');
+function nodeHtml(g, p, L){
+  const [d,n] = prog(p), show = [...p.steps].sort((a,b) => a.done - b.done).slice(0,4), now = g.cur === p.id;
+  return `<div class="mn ${now ? 'now' : ''} ${p.fail ? 'fail' : ''}" data-act="plan" data-id="${p.id}" style="--bc:${color(g,p)}">
+    <div class="hd">${badge(g,p,L)}<span>${now ? 'Иду сейчас' : p.fail ? 'Не сработал' : ''}</span></div>
+    ${p.cond ? `<span class="if"><b>Если</b> ${esc(p.cond)}</span>` : ''}<span class="mt">${esc(p.title) || 'План ' + L[p.id]}</span>
+    ${p.deadline ? `<div class="dl ${lateP(p) ? 'late' : ''}">до ${fd(p.deadline)}</div>` : ''}
+    ${n ? `<div class="mp"><span><i style="width:${Math.round(d/n*100)}%"></i></span>${d} из ${n}</div>` : ''}
+    ${show.map(s => `<button class="tk ${s.done ? 'on' : ''}" data-act="step" data-id="${p.id}" data-s="${s.id}"><i>${s.done ? '✓' : ''}</i><span>${esc(s.text)}</span></button>`).join('')}
+    ${n > show.length ? `<div class="more">и ещё ${n - show.length}</div>` : ''}
+    ${g.done ? '' : `<div class="ad"><button data-act="add-step" data-id="${p.id}">+ Шаг</button><button data-act="add-plan" data-id="${p.id}">+ Если…</button></div>`}</div>`;
+}
+function renderMap(g){
+  const L = V.planLabels(g), tops = kids(g,null);
+  mapIn.innerHTML = `<svg width="1" height="1"></svg><div class="mn goal" data-act="goal" data-id="goal" style="--bc:${GOAL_C}"><span class="mt">${g.done ? '🏆 ' : ''}${esc(g.title)}</span>
+    ${g.why ? `<span class="mw">${esc(g.why)}</span>` : ''}${g.deadline ? `<div class="dl ${!g.done && g.deadline < TODAY() ? 'late' : ''}">до ${fd(g.deadline)}</div>` : ''}
+    ${g.done ? '' : `<div class="ad"><button data-act="add-plan" data-id="">+ План ${V.planLetter(tops.length)}</button></div>`}</div>` + g.plans.map(p => nodeHtml(g,p,L)).join('');
+  const E = {}, H = {}, P = {}; mapIn.querySelectorAll('.mn').forEach(e => { E[e.dataset.id] = e; H[e.dataset.id] = e.offsetHeight; });
+  // путь к текущему плану рисуем толстой линией
+  const path = new Set(); for(let p = g.cur && planBy(g,g.cur); p; p = p.parent && planBy(g,p.parent)) path.add(p.id);
+  const W = 212, IN = 30, GAP = 26, lines = [], seg = (d,c,on,dash) => lines.push([on, `<path d="${d}" fill="none" stroke="${c}" stroke-width="${on ? 5 : 2}" stroke-linecap="round" stroke-linejoin="round" ${dash && !on ? 'stroke-dasharray="5 6"' : ''}/>`]);
+  const put = (p,x,y) => { P[p.id] = {x,y}; let b = y + H[p.id], r = x + W; const ks = kids(g,p.id), c = color(g,p);
+    for(const k of ks){ const ky = b + GAP, q = put(k, x + IN, ky); seg(`M${x+14} ${y+H[p.id]}V${ky+24}H${x+IN}`, c, path.has(k.id), k.fail); b = q.b; r = Math.max(r, q.r); } return {b, r}; };
+  const top = H.goal + 76; let x = 0, bot = H.goal; const cx = [];
+  for(const p of tops){ const q = put(p, x, top); cx.push(x + W/2); bot = Math.max(bot, q.b); x = q.r + 34; }
+  const w = Math.max(270, x - 34), mid = tops.length ? (cx[0] + cx[cx.length-1])/2 : 135, gx = mid - 135, x0 = Math.min(0, gx), y1 = H.goal + 38;
+  P.goal = {x:gx, y:0}; tops.forEach((p,i) => seg(`M${mid} ${H.goal}V${y1}H${cx[i]}V${top}`, color(g,p), path.has(p.id), p.fail));
+  for(const id in E){ E[id].style.left = P[id].x + 'px'; E[id].style.top = P[id].y + 'px'; E[id].style.height = H[id] + 'px'; }
+  mapIn.querySelector('svg').innerHTML = lines.sort((a,b) => a[0] - b[0]).map(l => l[1]).join('');
+  Object.assign(map, {x0, w:Math.max(w, gx + 270) - x0, h:bot, P, H, E}); placeMap(); if(!map.s) fitMap(true); else applyMap();
+}
+function placeMap(){
+  const nav = document.querySelector('.vb-tabbar'), wide = matchMedia('(min-width:900px)').matches, b = wide || !nav ? 0 : nav.offsetHeight;
+  mapEl.style.top = $('mapBar').getBoundingClientRect().bottom + 4 + 'px'; mapEl.style.left = wide ? '232px' : '0'; mapEl.style.bottom = b + 'px';
+  $('mbar').style.bottom = b + 12 + 'px'; $('mbar').style.left = wide ? '244px' : '12px';
+}
+function applyMap(){
+  const vw = mapEl.clientWidth, vh = mapEl.clientHeight, m = 90;
+  map.x = Math.min(vw - m - map.x0*map.s, Math.max(m - (map.x0 + map.w)*map.s, map.x)); map.y = Math.min(vh - m, Math.max(m - map.h*map.s, map.y));
+  mapIn.style.transform = `translate(${map.x}px,${map.y}px) scale(${map.s})`; mapEl.classList.toggle('far', map.s < .42);
+}
+// first — при открытии: если вся схема слишком мелкая, показываем верх и текущий план
+function fitMap(first){
+  const vw = mapEl.clientWidth, vh = mapEl.clientHeight; map.s = Math.max(.15, Math.min(1, (vw - 28)/map.w, (vh - 32)/map.h)); if(first) map.s = Math.max(.74, map.s);
+  const g = goalBy(ui.g), over = map.w*map.s > vw - 20, c = over && g.cur && map.P[g.cur];
+  map.x = c ? vw/2 - (c.x + 106)*map.s : (vw - map.w*map.s)/2 - map.x0*map.s; if(c) map.x = Math.min(14 - map.x0*map.s, Math.max(vw - 14 - (map.x0 + map.w)*map.s, map.x)); map.y = 16; applyMap();
+}
+function zoom(k,cx,cy){ const s = Math.max(.15, Math.min(2, map.s*k)); k = s/map.s; map.x = cx - (cx - map.x)*k; map.y = cy - (cy - map.y)*k; map.s = s; applyMap(); }
+function focusNode(id, flash){
+  const p = map.P && map.P[id]; if(!p) return; map.s = Math.max(.85, Math.min(1.1, map.s));
+  map.x = mapEl.clientWidth/2 - (p.x + map.E[id].offsetWidth/2)*map.s; map.y = Math.max(20 - p.y*map.s, mapEl.clientHeight/2 - (p.y + map.H[id]/2)*map.s);
+  mapIn.style.transition = 'transform .3s'; setTimeout(() => mapIn.style.transition = '', 320); applyMap(); if(flash) map.E[id].classList.add('flash');
+}
+const ptr = new Map(); let panned = false, pinch = null;
+mapEl.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse' && e.button) return; if(!ptr.size) panned = false; ptr.set(e.pointerId, {x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY}); pinch = null; });
+addEventListener('pointermove', e => {
+  const p = ptr.get(e.pointerId); if(!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  if(ptr.size === 1){ if(!panned){ if(Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 7) return; panned = true; mapEl.classList.add('pan'); } p.x = e.clientX; p.y = e.clientY; map.x += dx; map.y += dy; applyMap(); return; }
+  p.x = e.clientX; p.y = e.clientY; panned = true;
+  const [a,b] = [...ptr.values()], r = mapEl.getBoundingClientRect(), d = Math.hypot(a.x-b.x, a.y-b.y) || 1, cx = (a.x+b.x)/2 - r.left, cy = (a.y+b.y)/2 - r.top;
+  if(pinch){ map.x += cx - pinch.cx; map.y += cy - pinch.cy; zoom(d/pinch.d, cx, cy); } pinch = {d,cx,cy};
+});
+const ptrUp = e => { ptr.delete(e.pointerId); pinch = null; if(!ptr.size) mapEl.classList.remove('pan'); };
+addEventListener('pointerup', ptrUp); addEventListener('pointercancel', ptrUp);
+mapEl.addEventListener('wheel', e => { e.preventDefault(); const r = mapEl.getBoundingClientRect(); if(e.ctrlKey || e.metaKey) zoom(Math.exp(-e.deltaY*.01), e.clientX - r.left, e.clientY - r.top); else { map.x -= e.deltaX; map.y -= e.deltaY; applyMap(); } }, {passive:false});
+mapEl.addEventListener('click', e => { if(panned){ panned = false; e.stopPropagation(); e.preventDefault(); return; } const n = e.target.closest('.mn'); if(n && map.s < .42){ e.stopPropagation(); focusNode(n.dataset.id); } }, true);
+addEventListener('resize', () => { if(ui.g){ placeMap(); applyMap(); } });
+
+/* ============ Действия ============ */
+function openGoal(id){ ui.g = id; map.s = 0; scrollTo(0,0); render(); }
+function toggleStep(g, p, s){ s.done = !s.done; if(s.done) s.doneAt = new Date().toISOString(); else delete s.doneAt; save(); if(s.done && p.steps.every(x => x.done)) V.toast(`Все шаги плана ${V.planLabels(g)[p.id]} сделаны 🎉`); }
+function choose(g, p){ g.cur = p.id; delete p.fail; save(); V.toast(`Теперь идёшь по плану ${V.planLabels(g)[p.id]}`); }
+function createGoal(title, why, deadline, link){ const p = newPlan(null,'Основной план',''), g = {id:uid(), title, why, deadline:isDay(deadline) ? deadline : '', link:link || '', done:false, doneAt:'', created:new Date().toISOString(), cur:p.id, plans:[p]}; S.list.push(g); save(); return g; }
+function newGoalSheet(){
+  const used = new Set(S.list.map(g => g.link)), from = celi().filter(c => !c.done && c.title && !used.has(c.id)).sort((a,b) => b.col - a.col); let link = '';
+  const sh = V.openSheet(`<h2>Новая цель</h2><input class="vb-in" id="ngT" maxlength="200" placeholder="Чего хочу добиться" autocomplete="off" enterkeyhint="done">
+    ${from.length ? `<div class="vb-lbl">Или возьми из «Целей»</div><div class="vb-chips">${from.map(c => `<button class="vb-chip" data-c="${c.id}">${esc(c.title)}</button>`).join('')}</div>` : ''}
+    <button class="vb-btn pr" data-p="ok">Создать</button><button class="vb-btn" data-p="no">Отмена</button>`);
+  const inp = sh.querySelector('#ngT'); if(!from.length) inp.focus();
+  const add = () => { const t = inp.value.trim(); if(!t){ inp.focus(); V.toast('Напиши цель или выбери готовую'); return; } const c = celi().find(x => x.id === link), g = createGoal(t, c ? c.why || '' : '', c ? c.deadline : '', link); V.closeSheet(); openGoal(g.id); };
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } });
+  sh.addEventListener('click', e => { const c = e.target.closest('[data-c]'); if(c){ const on = link !== c.dataset.c; link = on ? c.dataset.c : ''; sh.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', on && b === c)); inp.value = on ? c.textContent : ''; return; }
+    const b = e.target.closest('[data-p]'); if(b) b.dataset.p === 'ok' ? add() : V.closeSheet(); });
+}
+function addPlanSheet(g, pid, activate){
+  const par = pid ? planBy(g,pid) : null, L = V.planLabels(g), n = kids(g, pid || null).length, name = par ? V.planLabelAfter(L[par.id], n) : V.planLetter(n), first = !par && !n;
+  const sh = V.openSheet(`<h2>План ${name}</h2><p>${par ? `Ветка внутри плана ${L[par.id]} «${esc(par.title)}».` : first ? 'Основной путь к цели.' : 'Запасной путь к той же цели.'}</p>
+    <div class="vb-lbl">Если случится…</div><input class="vb-in" id="npC" maxlength="200" placeholder="${par ? 'например: откажут в кредите' : 'например: цена вырастет'}" autocomplete="off">
+    <div class="vb-lbl">То делаю так</div><input class="vb-in" id="npT" maxlength="200" placeholder="например: коплю ещё полгода" autocomplete="off" enterkeyhint="done">
+    <button class="vb-btn pr" data-p="ok">Добавить план ${name}</button><button class="vb-btn" data-p="no">Отмена</button>`);
+  const c = sh.querySelector('#npC'), t = sh.querySelector('#npT'); c.focus();
+  const add = () => { const title = t.value.trim(); if(!title){ t.focus(); V.toast('Напиши, что будешь делать'); return; } const p = newPlan(pid || null, title, c.value.trim().replace(/^если\s+/i,'')); g.plans.push(p); if(activate || !g.plans.some(x => x.id === g.cur) && !par && first) g.cur = p.id; save(); V.closeSheet(); if(ui.p) closePlan(); else render(); focusNode(p.id, true); };
+  c.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); t.focus(); } }); t.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } });
+  sh.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if(b) b.dataset.p === 'ok' ? add() : V.closeSheet(); });
+}
+function addStepSheet(g, p){
+  const sh = V.openSheet(`<h2>Шаг в план ${V.planLabels(g)[p.id]}</h2><input class="vb-in" id="nsT" maxlength="300" placeholder="Что сделать" autocomplete="off" enterkeyhint="done"><button class="vb-btn pr" data-p="ok">Добавить</button><button class="vb-btn" data-p="no">Готово</button>`), t = sh.querySelector('#nsT'); t.focus();
+  const add = () => { const v = t.value.trim(); if(!v){ t.focus(); return; } p.steps.push({id:uid(), text:v, done:false}); save(); render(); t.value = ''; t.placeholder = 'Добавлено. Ещё шаг?'; t.focus(); };
+  t.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } });
+  sh.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if(b) b.dataset.p === 'ok' ? add() : V.closeSheet(); });
+}
+// План не сработал: сначала предлагаем ветки внутри него, потом остальные
+function failSheet(g, p){
+  const L = V.planLabels(g), was = g.cur === p.id, rest = [...under(g,p.id), ...g.plans].filter((x,i,a) => x !== p && !x.fail && a.indexOf(x) === i);
+  if(!was){ p.fail = true; save(); renderPlan(); return; }
+  const sh = V.openSheet(`<h2>План ${L[p.id]} не сработал</h2><p>На какой план переходишь?</p>${rest.map(x => `<button class="pl" data-to="${x.id}">${badge(g,x,L)}<span class="t">${x.cond ? `<small>Если ${esc(x.cond)}</small>` : ''}${esc(x.title) || 'План ' + L[x.id]}</span></button>`).join('')}
+    <button class="vb-btn" data-p="new">Придумать новый план</button><button class="vb-btn" data-p="none">Решу позже</button><button class="vb-btn" data-p="no">Отмена</button>`);
+  sh.addEventListener('click', e => { const t = e.target.closest('[data-to]'), b = e.target.closest('[data-p]'); if(!t && !b) return; if(b && b.dataset.p === 'no'){ V.closeSheet(); return; }
+    if(b && b.dataset.p === 'new'){ p.fail = true; g.cur = null; save(); V.closeSheet(); addPlanSheet(g, null, true); if(ui.p) renderPlan(); else render(); return; }
+    p.fail = true; if(t) choose(g, planBy(g,t.dataset.to)); else { g.cur = null; save(); } V.closeSheet(); closePlan(); if(t) focusNode(t.dataset.to, true); });
+}
+
+/* ============ Экран плана ============ */
+let lockY = null;
+const lock = () => { if(lockY !== null) return; lockY = scrollY; Object.assign(document.body.style, {position:'fixed', top:`-${lockY}px`, left:'0', right:'0', width:'100%'}); };
+const unlock = () => { if(lockY === null) return; const y = lockY; lockY = null; Object.assign(document.body.style, {position:'', top:'', left:'', right:'', width:''}); scrollTo(0,y); };
+const cur = () => { const g = goalBy(ui.g); return [g, g && planBy(g,ui.p)]; };
+function openPlan(id){ ui.p = id; lock(); $('pscreen').classList.remove('hidden'); renderPlan(); $('pscreen').scrollTop = 0; }
+function closePlan(){ if(document.activeElement) document.activeElement.blur(); flushStep(); save(); ui.p = null; $('pscreen').classList.add('hidden'); $('pscreen').innerHTML = ''; unlock(); render(); }
+function renderPlan(){
+  const [g,p] = cur(); if(!p) return; const L = V.planLabels(g), now = g.cur === p.id, ks = kids(g,p.id), sib = kids(g,p.parent), i = sib.indexOf(p), y = $('pscreen').scrollTop;
+  const area = (f,l,ph) => `<div class="lbl">${l}</div><textarea class="ta" data-f="${f}" rows="2" maxlength="2000" placeholder="${ph}">${esc(p[f])}</textarea>`;
+  $('pscreen').innerHTML = `<div class="wrap" style="max-width:600px;--bc:${color(g,p)}">
+    <div class="bar-top"><button class="back" data-act="p-back"><span>‹</span> Схема</button></div>
+    <div class="state" style="margin:6px 2px 4px">${badge(g,p,L)}<span class="${p.fail ? 'late' : ''}">${now ? 'Иду по этому плану' : p.fail ? 'Не сработал' : 'Запасной план'}</span></div>
+    <textarea class="title-in" rows="1" data-f="title" maxlength="200" placeholder="Что делаю по этому плану">${esc(p.title)}</textarea>
+    ${g.done ? '' : now ? '<button class="btn" data-act="p-fail" style="margin:0 0 12px">Не сработал, сменить план</button>' : `<button class="btn pr" data-act="p-go" style="margin:0 0 12px">Идти по этому плану</button>`}
+    <div class="card"><div class="lbl">Когда включается: если…</div><textarea class="in" rows="1" data-f="cond" maxlength="200" placeholder="${i || p.parent ? 'например: цена вырастет' : 'Основной план, условие не обязательно'}">${esc(p.cond)}</textarea>
+      <div class="lbl">Срок: сделать или решить, менять ли план</div><input class="in" type="date" data-f="deadline" value="${esc(p.deadline)}"></div>
+    <div class="lbl o">Шаги</div><div class="card">${p.steps.map(s => `<div class="act ${s.done ? 'done' : ''}"><button class="cb ${s.done ? 'on' : ''}" data-act="s-tog" data-s="${s.id}" aria-label="${s.done ? 'Снять отметку' : 'Сделано'}">${s.done ? '✓' : ''}</button><textarea class="in" rows="1" data-s="${s.id}" maxlength="300">${esc(s.text)}</textarea><button class="x" data-act="s-del" data-s="${s.id}" aria-label="Удалить шаг">×</button></div>`).join('')}
+      <input class="in add-in" id="addS" placeholder="+ Добавить шаг" enterkeyhint="done" maxlength="300" autocomplete="off">${now ? '<p class="note">Ближайший шаг виден в «Сегодня».</p>' : ''}</div>
+    <div class="lbl o">Ветки внутри плана ${L[p.id]}</div><div class="card">${ks.map(k => `<button class="pl" data-act="p-open" data-id="${k.id}">${badge(g,k,L,k.fail ? 'f' : '')}<span class="t">${k.cond ? `<small>Если ${esc(k.cond)}</small>` : ''}${esc(k.title) || 'План ' + L[k.id]}</span><span>›</span></button>`).join('')}<button class="btn" data-act="add-plan" data-id="${p.id}" style="margin-top:${ks.length ? 10 : 0}px">Добавить «если…»</button></div>
+    <div class="lbl o">Подробнее</div><div class="card">${area('plus','Плюсы','Чем хорош этот план')}${area('risk','Риски','Что может пойти не так')}${area('note','Заметка','Что угодно')}</div>
+    ${sib.length > 1 ? `<div class="row2"><button class="btn" data-act="p-mv" data-d="-1" ${i ? '' : 'disabled style="opacity:.4"'}>← Раньше</button><button class="btn" data-act="p-mv" data-d="1" ${i < sib.length-1 ? '' : 'disabled style="opacity:.4"'}>Позже →</button></div><p class="note">Буквы и номера планов меняются вместе с порядком.</p>` : ''}
+    <button class="btn red" data-act="p-del">Удалить план ${L[p.id]}</button></div>`;
+  fitAll(); $('pscreen').scrollTop = y;
+  const a = $('addS'); a.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); if(flushStep()){ renderPlan(); $('addS').focus({preventScroll:true}); } } }); a.addEventListener('blur', () => setTimeout(() => { if($('addS') === a && flushStep()) renderPlan(); }, 150));
+}
+// недописанный в поле шаг не теряем
+function flushStep(){ const a = $('addS'), [g,p] = cur(); if(!a || !p || !a.value.trim()) return false; p.steps.push({id:uid(), text:a.value.trim(), done:false}); a.value = ''; save(); return true; }
+const autosize = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
+const fitAll = () => document.querySelectorAll('#pscreen textarea').forEach(autosize);
+document.addEventListener('input', e => { const t = e.target; if(!ui.p || !t.closest('#pscreen')) return; const [g,p] = cur(); if(t.matches('textarea')) autosize(t);
+  if(t.dataset.f) p[t.dataset.f] = t.value; else if(t.dataset.s){ const s = p.steps.find(x => x.id === t.dataset.s); if(s) s.text = t.value; } else return; saveSoon(); });
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches && e.target.matches('#pscreen textarea.in,#pscreen .title-in')){ e.preventDefault(); e.target.blur(); } });
+
+/* ============ Данные цели и справка ============ */
+function goalSheet(g){
+  const c = g.link && celi().find(x => x.id === g.link), used = new Set(S.list.map(x => x.link)), free = celi().filter(x => !x.done && x.title && !used.has(x.id));
+  const sh = V.openSheet(`<h2>Цель</h2><input class="vb-in" id="egT" maxlength="200" value="${esc(g.title)}"><div class="vb-lbl">Зачем мне это</div><textarea class="vb-in" id="egW" rows="2" maxlength="1000">${esc(g.why)}</textarea><div class="vb-lbl">Срок цели</div><input class="vb-in" type="date" id="egD" value="${esc(g.deadline)}">
+    <div class="vb-lbl">Связь с «Целями»</div>${c ? `<button class="vb-btn" data-p="celi">Открыть «${esc(c.title)}» в «Целях»</button><button class="vb-btn" data-p="unlink">Убрать связь</button>` : free.length ? `<div class="vb-chips">${free.map(x => `<button class="vb-chip" data-c="${x.id}">${esc(x.title)}</button>`).join('')}</div>` : '<p>Свободных целей в разделе «Цели» нет.</p>'}
+    <button class="vb-btn pr" data-p="ok">Сохранить</button><button class="vb-btn" data-p="done">${g.done ? 'Вернуть в работу' : '🏆 Цель достигнута'}</button><button class="vb-btn red" data-p="del">Удалить цель</button>`);
+  const take = () => { g.title = sh.querySelector('#egT').value.trim() || g.title; g.why = sh.querySelector('#egW').value.trim(); g.deadline = sh.querySelector('#egD').value; save(); };
+  sh.addEventListener('click', e => {
+    const x = e.target.closest('[data-c]'); if(x){ take(); g.link = x.dataset.c; save(); goalSheet(g); return; }
+    const b = e.target.closest('[data-p]'), k = b && b.dataset.p; if(!k) return;
+    if(k === 'del'){ if(!confirm(`Удалить цель «${g.title}» и все её планы? Отменить это нельзя.`)) return; S.list = S.list.filter(q => q !== g); save(); V.closeSheet(); ui.g = null; render(); V.toast('Цель удалена'); return; }
+    take(); if(k === 'celi'){ V.go('celi/?open=' + g.link); return; } if(k === 'unlink'){ g.link = ''; save(); goalSheet(g); return; }
+    if(k === 'done'){ g.done = !g.done; g.doneAt = g.done ? new Date().toISOString() : ''; save(); if(g.done && c && !c.done && confirm(`Отметить «${c.title}» достигнутой и в «Целях»?`)) V.achieveGoal(c.id); V.closeSheet(); if(g.done) ui.g = null; render(); if(g.done) V.toast('🏆 Цель достигнута!'); return; }
+    V.closeSheet(); render(); });
+}
+const help = () => { const sh = V.openSheet(`<h2>Как это работает</h2><p><b>План А</b> основной. Планы Б, В и дальше запасные: у каждого есть условие «если…».</p><p>Внутри плана тоже могут быть ветки: А1, А2. Например: «если откажут в кредите».</p><p>Выбери план, по которому идёшь сейчас. Он подсвечен на схеме, а его ближайший шаг виден в «Сегодня».</p><p>Не получилось? Открой план, нажми «Не сработал» и выбери следующий.</p><p>Схему двигай пальцем, масштаб меняй двумя.</p><p>Копия всех разделов сохраняется в «Сегодня»: ••• и «Сохранить копию всего».</p><button class="vb-btn pr">Понятно</button>`); sh.querySelector('button').onclick = () => V.closeSheet(); };
+
+/* ============ Нажатия ============ */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if(!t) return; const g = goalBy(ui.g), id = t.dataset.id, p = ui.p ? cur()[1] : g && id && planBy(g,id), c = [mapEl.clientWidth/2, mapEl.clientHeight/2];
+  if(ui.p && flushStep() && !/^(p-back|p-open)$/.test(t.dataset.act)) renderPlan();
+  switch(t.dataset.act){
+    case 'help': help(); break;
+    case 'new': newGoalSheet(); break;
+    case 'open': openGoal(id); break;
+    case 'list': ui.g = null; render(); scrollTo(0,0); break;
+    case 'goal': goalSheet(g); break;
+    case 'z-in': zoom(1.35,...c); break;
+    case 'z-out': zoom(1/1.35,...c); break;
+    case 'z-fit': fitMap(); break;
+    case 'plan': case 'p-open': openPlan(id); if(t.dataset.act === 'p-open') $('pscreen').scrollTop = 0; break;
+    case 'step': toggleStep(g, p, p.steps.find(s => s.id === t.dataset.s)); render(); break;
+    case 'add-step': addStepSheet(g, p); break;
+    case 'add-plan': addPlanSheet(g, id); break;
+    case 'p-back': closePlan(); break;
+    case 'p-go': choose(g, p); closePlan(); break;
+    case 'p-fail': failSheet(g, p); break;
+    case 's-tog': toggleStep(g, p, p.steps.find(s => s.id === t.dataset.s)); renderPlan(); break;
+    case 's-del': { const s = p.steps.find(x => x.id === t.dataset.s); if(s.text.trim() && !confirm(`Удалить шаг «${s.text}»?`)) break; p.steps = p.steps.filter(x => x !== s); save(); renderPlan(); break; }
+    case 'p-mv': { const sib = kids(g,p.parent), q = sib[sib.indexOf(p) + +t.dataset.d]; if(!q) break; const a = g.plans.indexOf(p), b = g.plans.indexOf(q); [g.plans[a], g.plans[b]] = [q, p]; save(); renderPlan(); break; }
+    case 'p-del': { const u = under(g,p.id); if(!confirm(`Удалить план «${p.title || V.planLabels(g)[p.id]}»${u.length ? ` и ветки внутри него (${u.length})` : ''}? Отменить это нельзя.`)) break; const rm = new Set([p,...u]); g.plans = g.plans.filter(x => !rm.has(x)); if(!planBy(g,g.cur)) g.cur = null; save(); closePlan(); V.toast('План удалён'); break; }
+  }
+});
+document.addEventListener('visibilitychange', () => { if(document.visibilityState !== 'visible'){ flushStep(); save(); } });
+addEventListener('pagehide', () => { flushStep(); save(); });
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) addEventListener('load', () => navigator.serviceWorker.register('../sw.js', {scope:'../'}).catch(() => {}));
+
+// ?open=цель&plan=план — открыть; ?from=цель из «Целей» — открыть её ветку или создать
+{ const op = V.param('open'), pl = V.param('plan'), fr = V.param('from'); if(op || fr) V.clearParams();
+  if(op && goalBy(op)) ui.g = op;
+  else if(fr){ let g = S.list.find(x => x.link === fr); const c = celi().find(x => x.id === fr); if(!g && c) g = createGoal(c.title || 'Без названия', c.why || '', c.deadline, fr); if(g) ui.g = g.id; }
+  render(); if(ui.g && pl && planBy(goalBy(ui.g),pl)) focusNode(pl, true); }
+addEventListener('load', () => { if(ui.g){ placeMap(); applyMap(); } });
+</script>
+<script src="../tabbar.js"></script>
+</body>
+</html>

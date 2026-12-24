@@ -659,6 +659,8 @@ function mapClick(t){
 
 /* ============ Экран цели ============ */
 let cur = null;
+const plansOf = g => window.Vaib && Vaib.planyState().list.find(x => x.link===g.id);
+function plansNote(g){ const x = plansOf(g); if(!x) return 'Что делать, если всё пойдёт не так, как задумано?'; const p = x.cur && x.plans.find(q => q.id===x.cur); return p ? `Сейчас план ${Vaib.planLabels(x)[p.id]}: ${esc(p.title)}` : 'План пока не выбран'; }
 function openGoal(id){
   cur = goalById(id); if(!cur) return;
   const el = document.getElementById('gscreen');
@@ -672,6 +674,7 @@ function openGoal(id){
       <div class="lbl">Срок</div><input class="in" type="date" data-f="deadline" value="${esc(cur.deadline)}">
       <div id="lateNote"></div></div>
     <div class="lbl" style="margin:18px 6px 6px">Место на карте</div><div class="card" id="placeBox"></div>
+    <div class="lbl" style="margin:18px 6px 6px">Планы А, Б, В</div><div class="card"><div class="hint" style="text-align:left;margin:0">${plansNote(cur)}</div><div class="placeb"><button data-act="plany">🔀 ${plansOf(cur) ? 'Открыть схему планов' : 'Продумать запасные планы'}</button></div></div>
     <div class="lbl" style="margin:18px 6px 6px">Действия по достижению</div>
     <div class="card"><div id="progBox"></div><div id="actsBox"></div>
       <div class="act"><input class="in add-in" id="addAct" placeholder="+ Добавить действие" enterkeyhint="done" maxlength="300"></div>
@@ -934,6 +937,7 @@ document.addEventListener('click', e => {
     case 'toggle-done': ui.showDone = !ui.showDone; saveUi(); renderActions(); break;
     case 'toggle-ach': ui.showAch = !ui.showAch; saveUi(); renderAch(); break;
     case 'back': closeGoal(); break;
+    case 'plany': save(); if(!filled(cur.title)){ toast('Сначала напиши название цели'); break; } Vaib.go('plany/?from=' + cur.id); break;
     case 'set-col': cur.col = +t.dataset.col; renderColSel(); save(); break;
     case 'gact-tog': { const a = cur.actions[+t.dataset.i]; setActDone(cur, a, !a.done); renderActs(); renderGoalMeta(); break; }
     case 'gact-plan': planSheet(cur.id, cur.actions[+t.dataset.i].id); break;

@@ -177,8 +177,8 @@ a{color:inherit;text-decoration:none}
 
 <script>
 'use strict';
-const KEYS = {habits:'habits-app-v1', nedelya:'nedelya-v1', celi:'celi-v1', nishi:'nishi-v1', resheniya:'resheniya-v1', journal:'vaib-journal'};
-const NAMES = {habits:'Привычки', nedelya:'Неделя', celi:'Цели', nishi:'Ниши', resheniya:'Решения', journal:'Дневник дня'};
+const KEYS = {habits:'habits-app-v1', nedelya:'nedelya-v1', celi:'celi-v1', plany:'plany-v1', nishi:'nishi-v1', resheniya:'resheniya-v1', journal:'vaib-journal'};
+const NAMES = {habits:'Привычки', nedelya:'Неделя', celi:'Цели', plany:'Планы', nishi:'Ниши', resheniya:'Решения', journal:'Дневник дня'};
 const DAYS = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const WD_FULL = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
@@ -260,6 +260,12 @@ function celiTile(){
     `<div class="note" style="margin-bottom:4px">${[2,1,0].map(c => `${esc(names[c])}: ${active.filter(g => g.col===c).length}`).join(' · ')}${late ? ` · <span style="color:var(--danger);font-weight:700">просрочено ${late}</span>` : ''}</div>` +
     (rows ? `<div class="note" style="margin:2px 0">Следующие действия:</div>` + rows : `<div class="empty">Добавь действия внутри целей.</div>`));
 }
+function planyTile(){
+  const act = Vaib.planyState().list.filter(g => !g.done);
+  if(!act.length) return tile('plany','🔀','#5E5CE6','', `<div class="empty">Запиши цель и планы А, Б, В на разные случаи.</div>`);
+  const now = Object.fromEntries(Vaib.planNext().map(x => [x.goal.id, x]));
+  return tile('plany','🔀','#5E5CE6', `${act.length}`, act.slice(0,4).map(g => { const x = now[g.id], late = x && x.step && x.plan.deadline && x.plan.deadline < dkey(today()); return `<div class="row"><span class="dot" style="background:${late ? 'var(--danger)' : '#5E5CE6'}"></span><span class="tx">${esc(g.title)}</span><span class="rt">${x ? (late ? 'срок прошёл · ' : '') + 'план ' + x.label : 'выбери план'}</span></div>`; }).join('') + (act.length > 4 ? `<div class="note" style="padding-top:4px">и ещё ${act.length-4}…</div>` : ''));
+}
 function nishiTile(){
   const s = read('nishi');
   if(!s || !Array.isArray(s.niches) || !s.niches.length) return tile('nishi','🧭','#16a34a','', `<div class="empty">Оцени первую бизнес-идею.</div>`);
@@ -306,7 +312,7 @@ let manualMode = null;   // 'morning' | 'evening' | null — открыто вр
 // Все дела на сегодня из разных разделов одним списком
 function planItems(){
   const t = today(), tk = dkey(t), w = wdi(t);
-  const out = {habits:[], tasks:[], steps:[]};
+  const out = {habits:[], tasks:[], steps:[], plans:[]};
   const h = read('habits');
   if(h && Array.isArray(h.habits)) for(const x of h.habits){
     if(x.type==='quit' || (Array.isArray(x.days) && !x.days[w])) continue;
@@ -325,8 +331,14 @@ function planItems(){
       out.steps.push({ref:`g:${g.id}:${a.id}`, text: a.text, done:false, color: COL[g.col], sub: g.title});
     }
   }
+  for(const x of Vaib.planNext()) if(x.step && out.plans.length < 5) out.plans.push({ref:`pl:${x.goal.id}:${x.plan.id}:${x.step.id}`, text: x.step.text, done:false, color:'#5E5CE6', sub:`${x.label} · ${x.goal.title}`});
   out.fresh = fresh;
   return out;
+}
+// Сделанные шаги целей и планов уходят из списка, но в «Главном» должны остаться отмеченными
+function stepOf(ref){
+  const [k, a, b, c] = (ref || '').split(':'); if(k === 'pl') return Vaib.planStep(a, b, c); if(k !== 'g') return null;
+  const cs = read('celi'), g = cs && (cs.goals || []).find(x => x.id === a); return g && (g.actions || []).find(x => x.id === b);
 }
 // Процент дня: привычки + дела «Недели»
 function scoreOf(items){ const all = [...items.habits, ...items.tasks]; const d = all.filter(x => x.done).length; return {done:d, total:all.length, pct: all.length ? Math.round(d/all.length*100) : 0}; }
@@ -370,9 +382,9 @@ function renderPlan(){
   const j = journal(), tk = dkey(today()), day = jday(j, tk);
   const autoMode = mins < hm(st.morning) ? 'morning' : mins >= hm(st.evening) ? 'evening' : null;
   const mode = manualMode === 'none' ? null : (manualMode || autoMode);
-  const all = [...items.habits, ...items.tasks, ...items.steps];
+  const all = [...items.habits, ...items.tasks, ...items.steps, ...items.plans];
   // главное: связываем с пунктами плана, чтобы галочка была общей
-  const top = day.top.map(x => { const it = x.ref && all.find(a => a.ref===x.ref); return it ? {...x, done: it.done, text: it.text} : x; });
+  const top = day.top.map(x => { const it = x.ref && all.find(a => a.ref===x.ref); if(it) return {...x, done: it.done, text: it.text}; const s = stepOf(x.ref); return s ? {...x, done: !!s.done, text: s.text} : x; });
   const topHtml = top.length ? `<div class="pg">⭐ Главное сегодня</div>` + top.map(x => `<div class="pi ${x.done?'done':''}">
       <button class="cb ${x.done?'on':''}" data-act="${x.ref ? 'p-tog' : 't-tog'}" data-ref="${esc(x.ref||'')}" data-id="${x.id}">${x.done?'✓':''}</button>
       <span class="tx">${esc(x.text)}</span>${whyBtn(all.find(a => x.ref && a.ref===x.ref))}${mode==='morning' ? `<button class="star on" data-act="t-del" data-id="${x.id}" aria-label="Убрать">⭐</button>` : ''}</div>`).join('') : '';
@@ -399,6 +411,7 @@ function renderPlan(){
     ${group('🔥 Привычки', items.habits)}
     ${items.fresh || !read('nedelya') ? group('📋 Дела на сегодня', items.tasks) : `<div class="pg">📋 Дела на сегодня</div><div class="note">Загружаю «Неделю»…</div>`}
     ${group('🎯 Следующие шаги к целям', items.steps)}
+    ${group('🔀 Шаги по планам', items.plans)}
     ${!all.length ? `<div class="empty" style="margin-top:8px">На сегодня ничего нет. Нажми «+», чтобы добавить дело, привычку или цель.</div>` : ''}
     ${lastRev && lastRev.text ? `<div class="pg">🧭 Мой план на эту неделю</div><div class="note" style="color:var(--text)">${esc(lastRev.text)}</div>` : ''}
   </div>`;
@@ -418,6 +431,7 @@ async function togglePlan(ref){
   const [kind, a, b, c] = ref.split(':');
   if(kind==='h') Vaib.toggleHabit(a);
   else if(kind==='n') await Vaib.toggleNedelya(a, +b, c);
+  else if(kind==='pl') Vaib.togglePlanStep(a, b, c);
   else if(kind==='g'){ const cs = read('celi'), g = cs && cs.goals.find(x => x.id===a), act = g && g.actions.find(x => x.id===b); if(act) Vaib.setGoalAction(a, b, !act.done); }
   render();
 }
@@ -492,7 +506,7 @@ function reviewSheet(){
 }
 
 /* ============ Настройки ============ */
-const TAB_LIST = [['','🏠','Сегодня'],['habits/','🔥','Привычки'],['nedelya/','📋','Неделя'],['celi/','🎯','Цели'],['nishi/','🧭','Ниши'],['resheniya/','⚖️','Решения']];
+const TAB_LIST = [['','🏠','Сегодня'],['habits/','🔥','Привычки'],['nedelya/','📋','Неделя'],['celi/','🎯','Цели'],['plany/','🔀','Планы'],['nishi/','🧭','Ниши'],['resheniya/','⚖️','Решения']];
 let tabsChanged = false;
 function tabOrder(st){
   const all = TAB_LIST.map(t => t[0]);
@@ -565,7 +579,7 @@ function render(){
   const t = new Date(), h = t.getHours();
   document.getElementById('hello').textContent = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
   document.getElementById('dateLabel').textContent = `${WD_FULL[t.getDay()]}, ${t.getDate()} ${MONTHS_GEN[t.getMonth()]}`;
-  document.getElementById('tiles').innerHTML = habitsTile() + nedelyaTile() + celiTile() + nishiTile() + resheniyaTile();
+  document.getElementById('tiles').innerHTML = habitsTile() + nedelyaTile() + celiTile() + planyTile() + nishiTile() + resheniyaTile();
   renderPlan(); renderBanners();
 }
 window.VaibDash = {render: () => { if(!document.querySelector('.sheet') && !typing()) render(); }};
@@ -576,6 +590,7 @@ function detect(obj){
   if(obj.vaib===1 && obj.data) return 'all';
   if(Array.isArray(obj.habits)) return 'habits';
   if(obj.req && obj.once) return 'nedelya';
+  if(obj.kind==='plany') return 'plany';
   if(Array.isArray(obj.goals)) return 'celi';
   if(Array.isArray(obj.niches)) return 'nishi';
   if(Array.isArray(obj.decisions)) return 'resheniya';
@@ -587,6 +602,7 @@ function isEmpty(app){
   if(app==='nishi') return !(s.niches||[]).length;
   if(app==='resheniya') return !(s.decisions||[]).length;
   if(app==='celi') return !(s.goals||[]).length && !(s.life && s.life.title);
+  if(app==='plany') return !(s.list||[]).length;
   if(app==='journal') return !Object.keys(s.days||{}).length;
   if(app==='nedelya') return !['req','once','temp'].some(k => Object.values(s[k]||{}).some(a => Array.isArray(a) && a.length)) && !(s.order||[]).length;
   return true;
@@ -667,9 +683,9 @@ function menu(){
     <button class="btn" data-act="import">📂 Восстановить из файла</button>
     <div class="group">iPhone и компьютер</div>
     <p>Включи синхронизацию в ⚙︎ Настройках — тогда отмеченное на телефоне само появится на компьютере. Без неё данные на каждом устройстве свои, и переносить их можно файлом: «Сохранить копию всего» → на другом устройстве «Восстановить из файла».</p>
-    <p><b style="color:var(--text)">Установить на Mac:</b> открой ссылку на «Вайб» в Safari → меню «Файл» → «Добавить в Dock». В Chrome: ⋮ → «Сохранить и поделиться» → «Установить страницу как приложение». Переключение разделов: ⌘1–⌘6, быстро добавить: ⌘J, поиск: ⌘K.</p>
+    <p><b style="color:var(--text)">Установить на Mac:</b> открой ссылку на «Вайб» в Safari → меню «Файл» → «Добавить в Dock». В Chrome: ⋮ → «Сохранить и поделиться» → «Установить страницу как приложение». Переключение разделов: ⌘1–⌘7, быстро добавить: ⌘J, поиск: ⌘K.</p>
     <button class="btn" data-act="close">Закрыть</button>
-    <p style="font-size:12px;text-align:center;margin-top:12px">Вайб · версия 7</p>`);
+    <p style="font-size:12px;text-align:center;margin-top:12px">Вайб · версия 8</p>`);
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if(!t) return;

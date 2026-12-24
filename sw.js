@@ -1,11 +1,12 @@
 // Офлайн-режим всего «Вайба»: берём свежую версию из сети, но ждём не дольше 2 секунд —
 // при плохой связи сразу открываем сохранённую копию (а свежая подтянется в фоне).
-const CACHE = 'vaib-v8';
+const CACHE = 'vaib-v9';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon-180.png', './icon-512.png', './icon-2-180.png', './icon-3-180.png', './icon-4-180.png', './tabbar.js', './tabbar.css', './core.js',
   './habits/', './habits/index.html',
   './nedelya/', './nedelya/index.html',
   './celi/', './celi/index.html',
+  './plany/', './plany/index.html',
   './nishi/', './nishi/index.html',
   './resheniya/', './resheniya/index.html'
 ];
